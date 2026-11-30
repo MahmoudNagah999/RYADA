@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\Facades\Gate;
+use Laravel\Horizon\Horizon;
 use Laravel\Horizon\HorizonApplicationServiceProvider;
 
 class HorizonServiceProvider extends HorizonApplicationServiceProvider
@@ -15,6 +16,20 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
     {
         Gate::define('viewHorizon', function ($user = null): bool {
             return auth('admin')->check();
+        });
+    }
+
+    /**
+     * The vendor default is `Gate::check('viewHorizon', ...) || app()->environment('local')`,
+     * which lets anonymous visitors into `/horizon` in the local environment. Overriding it
+     * removes that shortcut so the gate above is the only rule, in every environment.
+     */
+    protected function authorization(): void
+    {
+        $this->gate();
+
+        Horizon::auth(function ($request): bool {
+            return Gate::check('viewHorizon', [$request->user()]);
         });
     }
 }
