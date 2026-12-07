@@ -18,7 +18,7 @@ FROM composer:2 AS composer
 # php-base: PHP 8.4 FPM plus every extension the application, Filament and the test
 # suite need. Shared by the vendor and app stages so the compiles happen once.
 # ---------------------------------------------------------------------------
-FROM php:8.4-fpm-bookworm AS php-base
+FROM php:8.6-fpm-bookworm AS php-base
 
 ENV DEBIAN_FRONTEND=noninteractive
 
