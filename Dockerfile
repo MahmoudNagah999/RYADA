@@ -118,7 +118,7 @@ CMD ["php-fpm"]
 # named volume is mounted at /var/www/html/storage at runtime, so the relative
 # public/storage symlink created here resolves to the uploaded logos.
 # ---------------------------------------------------------------------------
-FROM nginx:1.27-alpine AS nginx
+FROM nginx:1.31-alpine AS nginx
 
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=app /var/www/html/public /var/www/html/public
