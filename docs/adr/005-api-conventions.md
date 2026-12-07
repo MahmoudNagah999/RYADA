@@ -64,6 +64,7 @@ against abuse on public endpoints.
 - A new public endpoint that can be abused (password reset, invitations, etc.) needs its
   own named limiter.
 - Rate limits use `$request->ip()`. Behind a proxy or load balancer, trusted proxies must
-  be configured or every client shares one IP. This is done with Docker in #36.
+  be configured or every client shares one IP. The `TRUSTED_PROXIES` environment variable
+  does that (empty by default: no proxy is trusted); see the README.
 - With Redis (#29) the limiters move to Redis with no code change.
 - Adding an error means adding the key to both `en` and `ar` (enforced by `LangFilesTest`).

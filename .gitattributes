@@ -5,3 +5,7 @@ Dockerfile text eol=lf
 compose.yaml text eol=lf
 docker/** text eol=lf
 .env.docker.example text eol=lf
+
+# PowerShell setup scripts use CRLF: Windows PowerShell 5.1 is happiest with native line
+# endings (verified with -File on Windows PowerShell 5.1 and PowerShell 7).
+*.ps1 text eol=crlf

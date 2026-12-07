@@ -1,7 +1,7 @@
 # RYADA application stack (issue #36).
 # PR 1 built app, nginx, mysql and redis. PR 2 (this file) adds the two background
 # services: `horizon` (queue worker) and `scheduler` (the `schedule:work` loop).
-# Trusted proxies, the one-command setup and the README section are PR 3.
+# Trusted proxies, the one-command setup and the README section are part of this stack.
 #
 # Host ports (set them in the shell or the project .env, compose interpolates those only):
 #   APP_PORT        nginx, default 8080
@@ -40,11 +40,13 @@ services:
       interval: 10s
       timeout: 5s
       retries: 20
-      # On the first start the entrypoint runs every migration before php-fpm exists,
-      # and MySQL has to initialise its data volume first. A cold start on a laptop can
-      # take minutes, so the start period is deliberately generous; later starts are
-      # healthy in seconds.
-      start_period: 300s
+      # On the first start the entrypoint runs every migration before php-fpm exists.
+      # Measured on this machine: the full migration run took about 10 minutes (the
+      # payments and player_subscriptions tables are the slowest). 300s was too short:
+      # the check went unhealthy while migrations were still running, so `compose up
+      # --wait` gave up even though the container was fine. 900s leaves room; later
+      # starts are healthy in seconds.
+      start_period: 900s
 
   nginx:
     build:
