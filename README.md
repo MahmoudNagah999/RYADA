@@ -1,4 +1,4 @@
-﻿# RYADA
+# RYADA
 
 Multi-tenant SaaS for managing sports clubs and academies.
 
@@ -117,7 +117,7 @@ CACHE_PREFIX=ryada-local-cache-
 REDIS_PREFIX=ryada-local-
 HORIZON_PREFIX=ryada-local-horizon:
 ```
-Run a worker in a second terminal with `php artisan queue:work redis --tries=3`. After changing code, run `php artisan queue:restart`. Horizon needs Linux (`pcntl`), so it runs in the Docker setup; its dashboard is `/horizon`, for the super-admin only.
+Run a worker in a second terminal with `php artisan queue:work redis --tries=3`. After changing code, run `php artisan queue:restart`. Horizon needs Linux (`pcntl`), so it runs as the `horizon` service in the Docker stack; its dashboard is `/horizon`, for the super-admin only. See [Running with Docker](#running-with-docker).
 
 ## Audit log
 
@@ -162,7 +162,7 @@ Nothing expires in the database: a club's plan status is computed at request tim
 * * * * * cd /path/to/ryada && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-The Docker scheduler service arrives in #36. `onOneServer()` and `withoutOverlapping()` are cache locks, so they need the shared store: `CACHE_STORE=redis` must be the same on every scheduler and worker host. After a deploy, run `php artisan queue:restart` so the workers pick up the new code.
+In Docker the `scheduler` service runs `php artisan schedule:work`, which replaces the cron entry above. On a server, keep the cron entry. `onOneServer()` and `withoutOverlapping()` are cache locks, so they need the shared store: `CACHE_STORE=redis` must be the same on every scheduler and worker host. After a deploy, run `php artisan queue:restart` (Horizon: `php artisan horizon:terminate`) so the workers pick up the new code. See [Running with Docker](#running-with-docker).
 
 ## Performance
 
@@ -193,9 +193,86 @@ php artisan db:seed --class=PerformanceSeeder
 
 ADR-008 is reserved for the karate module (v2.0).
 
+## Running with Docker
+
+The whole stack (the application, nginx, MySQL, Redis, the queue worker and the scheduler) runs with Docker Compose. It is the simplest way to try the project on a machine without PHP, MySQL or Redis installed.
+
+| Service | What it does | Host port |
+| --- | --- | --- |
+| `app` | PHP 8.4 FPM: runs Laravel, the migrations on first start and the tests on demand | - |
+| `nginx` | Web server in front of PHP-FPM; the entry point for the API, the admin panel and `/up` | `8080` (`APP_PORT`) |
+| `mysql` | MySQL 8 database, stored in a named volume | `3307` (`DB_FORWARD_PORT`) |
+| `redis` | Cache, queue and rate limiter storage | not published |
+| `horizon` | Queue worker (`php artisan horizon`), reuses the app image | - |
+| `scheduler` | Runs `php artisan schedule:work` for the daily reminders | - |
+
+Redis is deliberately not published: the host already runs a `ryada-redis` container on 6379, and the stack talks to Redis inside the Docker network only.
+
+### One command (Windows, PowerShell)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\docker-setup.ps1
+```
+
+The script checks Docker, creates `.env.docker` from `.env.docker.example` when it does not exist, generates the database passwords and `APP_KEY` (only where the file still holds the example placeholders, so a second run never changes working credentials), waits until all six services are healthy and seeds the sports catalog. It never prints a secret. The first start is slow (about 5 to 15 minutes here: image build, MySQL initialisation and every migration) and the script waits up to 30 minutes; later starts take seconds. Run the same command again at any time: it is idempotent.
+
+### Manual steps (macOS / Linux)
+
+```bash
+cp .env.docker.example .env.docker
+# set DB_PASSWORD, MYSQL_PASSWORD (the same value) and MYSQL_ROOT_PASSWORD in .env.docker, then:
+docker compose run --rm --no-deps app php artisan key:generate --show
+# paste the value into APP_KEY, then:
+docker compose up -d --wait
+docker compose exec -T app php artisan db:seed --class=SportSeeder --force
+```
+
+`SportSeeder` uses `updateOrCreate`, so it is safe to repeat. The default `db:seed` also creates a demo user with a fixed email and is not idempotent.
+
+### Daily commands
+
+```bash
+docker compose up -d                 # start (builds on the first run)
+docker compose ps                    # state and health of the six services
+docker compose logs -f app           # application errors (LOG_CHANNEL=stderr)
+docker compose logs -f horizon       # queue worker
+docker compose down                  # stop, keep the volumes
+```
+
+**WARNING:** `docker compose down -v` also deletes the MySQL data, the Redis data and the uploaded logos. Use it only when you really want a fresh database.
+
+### Tests and code changes
+
+Run the suite inside the container (it uses SQLite in memory, so it never touches the Docker MySQL):
+
+```bash
+docker compose run --rm --no-deps app php artisan test
+```
+
+After a code change, rebuild the image and recreate the containers so the worker and the scheduler run the new code (they keep the old code in memory):
+
+```bash
+docker compose build app
+docker compose up -d
+```
+
+On a deploy, restart the workers as well: `php artisan horizon:terminate` (ADR-009). The Horizon dashboard is `/horizon`, open to a signed-in super-admin only. The scheduler needs no cron entry in Docker: the `scheduler` service runs `php artisan schedule:work`.
+
+### Trusted proxies
+
+By default no proxy is trusted: `TRUSTED_PROXIES` is empty, so a forged `X-Forwarded-For` header can never change the client IP that the application and the rate limiter see. Set `TRUSTED_PROXIES` only when the application really sits behind a proxy or load balancer you control (comma separated IPs/CIDRs, spaces are trimmed) and make that proxy set or overwrite the `X-Forwarded-*` headers. The single value `*` trusts every proxy and is only safe when the application is reachable exclusively through your own proxy, because any client can then claim any IP. The nginx in this stack talks to PHP-FPM over FastCGI, so the application already receives nginx's real peer address as `REMOTE_ADDR`; nginx does not set the headers here.
+
+### Troubleshooting
+
+- **The first start looks stuck**: the image build, the MySQL initialisation and the migrations can take 5 to 15 minutes on a slow disk (16 minutes for the first full run on the development laptop). Wait until every service reports `healthy`; the app healthcheck has a 15-minute start period for exactly this reason. Later starts are fast.
+- **Compose refuses the file**: `docker compose config --quiet` prints nothing when `compose.yaml` is valid; a YAML indentation mistake otherwise points at the broken line.
+- **Port 8080 or 3307 is already in use**: set `APP_PORT` and/or `DB_FORWARD_PORT` in the shell (or the project `.env`) before `docker compose up -d`; the setup script prints the URLs from those variables.
+- **MySQL stays unhealthy on a very slow disk**: the first initialisation starts a temporary server, then the real one. Give it time and follow `docker compose logs mysql`; do not delete the volume while it is initialising.
+- **Application errors**: `docker compose logs app` shows them, because the stack sets `LOG_CHANNEL=stderr`.
+
 ## Getting started
 
-Requirements: PHP 8.4, Composer, MySQL 8, Redis 7.
+Requirements: PHP 8.4, Composer, MySQL 8, Redis 7. To run everything without installing these, see [Running with Docker](#running-with-docker).
 
 ```bash
 git clone https://github.com/MahmoudNagah999/RYADA.git
