@@ -18,7 +18,7 @@ FROM composer:2 AS composer
 # php-base: PHP 8.4 FPM plus every extension the application, Filament and the test
 # suite need. Shared by the vendor and app stages so the compiles happen once.
 # ---------------------------------------------------------------------------
-FROM php:8.4-fpm-bookworm AS php-base
+FROM php:8.6-fpm-bookworm AS php-base
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -118,7 +118,7 @@ CMD ["php-fpm"]
 # named volume is mounted at /var/www/html/storage at runtime, so the relative
 # public/storage symlink created here resolves to the uploaded logos.
 # ---------------------------------------------------------------------------
-FROM nginx:1.27-alpine AS nginx
+FROM nginx:1.31-alpine AS nginx
 
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=app /var/www/html/public /var/www/html/public
