@@ -40,4 +40,35 @@ class LoginRequest extends FormRequest
             abilities: $abilities,
         );
     }
+
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'email' => [
+                'description' => 'Email address of the account.',
+                'example' => 'owner@example.com',
+            ],
+            'password' => [
+                'description' => 'Account password.',
+                'example' => 'secret-password',
+            ],
+            'device_name' => [
+                'description' => 'Label of the client device, used to name the token. Defaults to `api`.',
+                'example' => 'mobile-app',
+            ],
+            'abilities' => [
+                'description' => 'Optional list of token abilities: `read`, `write` or both. Omit it for a full-access token (`*`).',
+                'example' => ['read'],
+            ],
+            'abilities.*' => [
+                'description' => 'One token ability: `read` or `write`.',
+                'example' => 'read',
+            ],
+        ];
+    }
 }

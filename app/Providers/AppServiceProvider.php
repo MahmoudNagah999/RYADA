@@ -8,6 +8,7 @@ use App\Domain\Sport\Cache\SportCatalogObserver;
 use App\Domain\Sport\Models\ClubSport;
 use App\Domain\Sport\Models\Sport;
 use App\Models\Admin;
+use App\Support\Scribe\WindowsSafeWriter;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\LazyLoadingViolationException;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Knuckles\Scribe\Writing\Writer;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,6 +29,19 @@ class AppServiceProvider extends ServiceProvider
     {
         // Register CurrentClub as a scoped service not singleton, so each request/queue workers gets its own instance.
         $this->app->scoped(CurrentClub::class);
+
+        // Scribe 5.11 has a Windows-only bug while moving the generated assets: it strips
+        // getcwd() (lower-case drive letter) from a path built on public_path() (upper-case
+        // drive letter), so the target folder survives and rename() fails with "Access is
+        // denied". The failure also skips the Postman collection and the OpenAPI spec.
+        // Bind a portable Writer that deletes the target folder through the File facade.
+        // Guarded because Scribe is a dev dependency and is absent in production installs.
+        if (class_exists(Writer::class)) {
+            $this->app->bind(
+                Writer::class,
+                WindowsSafeWriter::class,
+            );
+        }
     }
 
     /**

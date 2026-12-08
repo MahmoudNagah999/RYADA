@@ -31,4 +31,27 @@ class AcceptStaffInvitationRequest extends FormRequest
             'locale' => app()->getLocale(),
         ]);
     }
+
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'token' => [
+                'description' => 'Plain token from the invitation link. It is checked against its stored SHA-256 hash.',
+                'example' => 'invitation-token-from-email',
+            ],
+            'name' => [
+                'description' => 'Full name of the invited user.',
+                'example' => 'Mona Adel',
+            ],
+            'password' => [
+                'description' => 'Password of the new account. Minimum 8 characters; must be sent together with `password_confirmation`.',
+                'example' => 'secret-password',
+            ],
+        ];
+    }
 }
