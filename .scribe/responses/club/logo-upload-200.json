@@ -1,0 +1,12 @@
+{
+    "data": {
+        "id": 1,
+        "name": "Nile Sports Club",
+        "slug": "nile-sports-club",
+        "logo_url": "http://localhost:8080/storage/clubs/1/logo/example-logo.png",
+        "contact_email": "info@example.com",
+        "contact_phone": "+201000000000",
+        "city": "Cairo",
+        "address": "12 Nile Street, Maadi"
+    }
+}

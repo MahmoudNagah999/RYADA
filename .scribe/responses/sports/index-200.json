@@ -1,0 +1,19 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "slug": "football",
+            "name": "Football"
+        },
+        {
+            "id": 3,
+            "slug": "karate",
+            "name": "Karate"
+        },
+        {
+            "id": 7,
+            "slug": "swimming",
+            "name": "Swimming"
+        }
+    ]
+}

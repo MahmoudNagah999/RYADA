@@ -1,0 +1,4 @@
+{
+    "code": "player.sport_has_enrollments",
+    "message": "This sport still has enrolled players. Unenroll them first."
+}

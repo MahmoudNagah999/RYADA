@@ -1,0 +1,18 @@
+{
+    "data": [
+        {
+            "sport_id": 3,
+            "slug": "karate",
+            "name": "Karate",
+            "is_active": true,
+            "added_at": "2026-01-15T10:00:00+00:00"
+        },
+        {
+            "sport_id": 7,
+            "slug": "swimming",
+            "name": "Swimming",
+            "is_active": true,
+            "added_at": "2026-02-01T09:30:00+00:00"
+        }
+    ]
+}
