@@ -14,14 +14,29 @@ return [
     'title' => config('app.name').' API Documentation',
 
     // A short description of your API. Will be included in the docs webpage, Postman collection and OpenAPI spec.
-    'description' => '',
+    'description' => 'Multi-tenant API for sports clubs and academies: players, staff, training, membership plans, player subscriptions and payments.',
 
     // Text to place in the "Introduction" section, right after the `description`. Markdown and HTML are supported.
     'intro_text' => <<<'INTRO'
-            This documentation aims to provide all the information you need to work with our API.
+        Every route lives under `/api/v1`. Responses are JSON.
 
-            <aside>As you scroll, you'll see code examples for working with the API in different programming languages in the dark area to the right (or as part of the content on mobile).
-            You can switch the language used with the tabs at the top right (or from the nav menu at the top left on mobile).</aside>
+        ## Authentication
+        Use a Sanctum bearer token from `POST /auth/login` or `POST /auth/register-club`. A token can carry the abilities `read` and/or `write` (omitted at login means both). Abilities only cap a token: what a user may really do depends on the club role (owner, coach, staff, referee).
+
+        ## Clubs (tenancy)
+        The club comes from the token. You never send a club id. An id that belongs to another club is answered as `404`. A suspended club gets `403` (`club.suspended`) and an expired SaaS plan gets `402` (`subscription.expired`); `GET /auth/me` still works in both cases.
+
+        ## Language
+        Send `Accept-Language: ar` or `en` on every request. The response carries `Content-Language`. Branch on the error `code`, never on `message`.
+
+        ## Errors
+        Every error is `{"code": "...", "message": "..."}`. Validation errors (`422`) add an `errors` object.
+
+        ## Formats
+        Dates are ISO 8601 in UTC. Money is an integer in cents (`price_cents`, `amount_cents`). Lists are paginated with `per_page` (default 25, max 100).
+
+        ## Rate limits
+        120 requests/min per user (60/min per IP for guests). Login: 5/min per email and IP, 20/min per IP. Register club: 10/hour per IP. Too many requests returns `429` with `Retry-After`.
         INTRO,
 
     // The base URL displayed in the docs.
@@ -33,7 +48,7 @@ return [
         [
             'match' => [
                 // Match only routes whose paths match this pattern (use * as a wildcard to match any characters). Example: 'users/*'.
-                'prefixes' => ['api/*'],
+                'prefixes' => ['api/v1/*'],
 
                 // Match only routes whose domains match this pattern (use * as a wildcard to match any characters). Example: 'api.*'.
                 'domains' => ['*'],
@@ -105,17 +120,17 @@ return [
     // How is your API authenticated? This information will be used in the displayed docs, generated examples and response calls.
     'auth' => [
         // Set this to true if ANY endpoints in your API use authentication.
-        'enabled' => false,
+        'enabled' => true,
 
         // Set this to true if your API should be authenticated by default. If so, you must also set `enabled` (above) to true.
         // You can then use @unauthenticated or @authenticated on individual endpoints to change their status from the default.
-        'default' => false,
+        'default' => true,
 
         // Where is the auth value meant to be sent in a request?
         'in' => AuthIn::BEARER->value,
 
         // The name of the auth parameter (e.g. token, key, apiKey) or header (e.g. Authorization, Api-Key).
-        'name' => 'key',
+        'name' => 'Authorization',
 
         // The value of the parameter to be used by Scribe to authenticate response calls.
         // This will NOT be included in the generated documentation. If empty, Scribe will use a random value.
@@ -123,10 +138,10 @@ return [
 
         // Placeholder your users will see for the auth parameter in the example requests.
         // Set this to null if you want Scribe to use a random value as placeholder instead.
-        'placeholder' => '{YOUR_AUTH_KEY}',
+        'placeholder' => '{YOUR_TOKEN}',
 
         // Any extra authentication-related info for your users. Markdown and HTML are supported.
-        'extra_info' => 'You can retrieve your token by visiting your dashboard and clicking <b>Generate API token</b>.',
+        'extra_info' => 'Get a token from `POST /api/v1/auth/login` or `POST /api/v1/auth/register-club`. Send it as `Authorization: Bearer <token>`.',
     ],
 
     // Example requests for each endpoint will be shown in each of these languages.
@@ -221,6 +236,7 @@ return [
             Strategies\StaticData::withSettings(data: [
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
+                'Accept-Language' => 'en',
             ]),
         ],
         'urlParameters' => [
@@ -232,16 +248,12 @@ return [
         'bodyParameters' => [
             ...Defaults::BODY_PARAMETERS_STRATEGIES,
         ],
-        'responses' => configureStrategy(
+        // Response calls are OFF on purpose: they would run real requests against
+        // the database, Redis and the tenant scope. Examples come from tags instead.
+        'responses' => array_values(array_filter(
             Defaults::RESPONSES_STRATEGIES,
-            Strategies\Responses\ResponseCalls::withSettings(
-                only: ['GET *'],
-                // Recommended: disable debug mode in response calls to avoid error stack traces in responses
-                config: [
-                    'app.debug' => false,
-                ]
-            )
-        ),
+            fn ($strategy) => $strategy !== Strategies\Responses\ResponseCalls::class,
+        )),
         'responseFields' => [
             ...Defaults::RESPONSE_FIELDS_STRATEGIES,
         ],
