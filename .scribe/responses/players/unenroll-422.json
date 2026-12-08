@@ -1,0 +1,4 @@
+{
+    "code": "player.sport_has_groups",
+    "message": "The player is still in a training group of this sport. Remove them from the group first."
+}
