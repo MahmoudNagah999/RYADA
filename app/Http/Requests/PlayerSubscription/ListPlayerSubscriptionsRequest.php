@@ -56,4 +56,35 @@ class ListPlayerSubscriptionsRequest extends FormRequest
             perPage: min($this->integer('per_page', self::DEFAULT_PER_PAGE), self::MAX_PER_PAGE),
         );
     }
+
+    /**
+     * Documentation for Scribe (query string, not body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function queryParameters(): array
+    {
+        return [
+            'player_id' => [
+                'description' => 'Only subscriptions of this player.',
+                'example' => 12,
+            ],
+            'membership_plan_id' => [
+                'description' => 'Only subscriptions of this membership plan.',
+                'example' => 3,
+            ],
+            'status' => [
+                'description' => 'Computed status: `active`, `expired` or `cancelled`.',
+                'example' => 'active',
+            ],
+            'sort' => [
+                'description' => 'One of `starts_on`, `ends_on`, `created_at`. Prefix with `-` for descending. Default `-starts_on`.',
+                'example' => '-ends_on',
+            ],
+            'per_page' => [
+                'description' => 'Page size (default 25, max 100).',
+                'example' => 25,
+            ],
+        ];
+    }
 }
