@@ -30,3 +30,9 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /public/vendor/horizon
+
+
+# Scribe generated output (sources .scribe/*.md and config/scribe.php are committed)
+/resources/views/scribe
+/public/vendor/scribe
+/.scribe/endpoints.cache
