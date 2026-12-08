@@ -205,7 +205,7 @@ endpoints:
         name: discount.type
         description: 'This field is required when <code>discount</code> is present.'
         required: false
-        example: percent
+        example: fixed
         type: string
         enumValues:
           - percent
@@ -228,7 +228,7 @@ endpoints:
       membership_plan_id: 16
       starts_on: '2026-12-08'
       discount:
-        type: percent
+        type: fixed
         value: 39
     fileParameters: []
     responses: []
@@ -387,7 +387,7 @@ endpoints:
         name: type
         description: ''
         required: false
-        example: expiring
+        example: unpaid
         type: string
         enumValues:
           - expiring
@@ -430,7 +430,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      type: expiring
+      type: unpaid
       expiring_within_days: 1
       per_page: 22
       page: 67
@@ -995,7 +995,7 @@ endpoints:
         name: method
         description: ''
         required: true
-        example: mobile_wallet
+        example: card
         type: string
         enumValues:
           - cash
@@ -1029,7 +1029,7 @@ endpoints:
         deprecated: false
     cleanBodyParameters:
       amount_cents: 1
-      method: mobile_wallet
+      method: card
       refunded_on: '2026-12-08'
       reason: 'n'
     fileParameters: []
@@ -1046,317 +1046,6 @@ endpoints:
     custom: []
     httpMethods:
       - GET
-    uri: api/v1/membership-plans
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      sport_id:
-        custom: []
-        name: sport_id
-        description: ''
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      is_active:
-        custom: []
-        name: is_active
-        description: ''
-        required: false
-        example: true
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      sport_id: 16
-      is_active: true
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: api/v1/membership-plans
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      sport_id:
-        custom: []
-        name: sport_id
-        description: 'Must match an existing stored value.'
-        required: true
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      name:
-        custom: []
-        name: name
-        description: 'Must be at least 1 character. Must not be greater than 100 characters.'
-        required: true
-        example: 'n'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      price_cents:
-        custom: []
-        name: price_cents
-        description: 'Must be at least 0. Must not be greater than 100000000.'
-        required: true
-        example: 7
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      duration_months:
-        custom: []
-        name: duration_months
-        description: 'Must be at least 1. Must not be greater than 60.'
-        required: true
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      is_active:
-        custom: []
-        name: is_active
-        description: ''
-        required: false
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      sport_id: 16
-      name: 'n'
-      price_cents: 7
-      duration_months: 16
-      is_active: false
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/v1/membership-plans/{plan}'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      plan:
-        custom: []
-        name: plan
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      plan: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - PUT
-    uri: 'api/v1/membership-plans/{plan}'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      plan:
-        custom: []
-        name: plan
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      plan: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      sport_id:
-        custom: []
-        name: sport_id
-        description: ''
-        required: false
-        example: null
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      name:
-        custom: []
-        name: name
-        description: 'Must be at least 1 character. Must not be greater than 100 characters.'
-        required: true
-        example: b
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      price_cents:
-        custom: []
-        name: price_cents
-        description: 'Must be at least 0. Must not be greater than 100000000.'
-        required: true
-        example: 22
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      duration_months:
-        custom: []
-        name: duration_months
-        description: 'Must be at least 1. Must not be greater than 60.'
-        required: true
-        example: 7
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      is_active:
-        custom: []
-        name: is_active
-        description: ''
-        required: true
-        example: true
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      name: b
-      price_cents: 22
-      duration_months: 7
-      is_active: true
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
     uri: api/v1/training-groups
     metadata:
       custom: []
@@ -1394,7 +1083,7 @@ endpoints:
         name: is_active
         description: ''
         required: false
-        example: false
+        example: true
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -1402,7 +1091,7 @@ endpoints:
         deprecated: false
     cleanBodyParameters:
       sport_id: 16
-      is_active: false
+      is_active: true
     fileParameters: []
     responses: []
     responseFields: []
@@ -1487,7 +1176,7 @@ endpoints:
         name: is_active
         description: ''
         required: false
-        example: true
+        example: false
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -1516,7 +1205,7 @@ endpoints:
         name: 'schedules[].start_time'
         description: 'Must be a valid date in the format <code>H:i</code>.'
         required: true
-        example: '11:23'
+        example: '12:18'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1527,7 +1216,7 @@ endpoints:
         name: 'schedules[].end_time'
         description: 'Must be a valid date in the format <code>H:i</code>.'
         required: true
-        example: '11:23'
+        example: '12:18'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1537,12 +1226,12 @@ endpoints:
       name: b
       coach_id: 16
       sport_id: 16
-      is_active: true
+      is_active: false
       schedules:
         -
           day_of_week: 16
-          start_time: '11:23'
-          end_time: '11:23'
+          start_time: '12:18'
+          end_time: '12:18'
     fileParameters: []
     responses: []
     responseFields: []
@@ -1687,7 +1376,7 @@ endpoints:
         name: is_active
         description: ''
         required: true
-        example: false
+        example: true
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -1716,7 +1405,7 @@ endpoints:
         name: 'schedules[].start_time'
         description: 'Must be a valid date in the format <code>H:i</code>.'
         required: true
-        example: '11:23'
+        example: '12:18'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1727,7 +1416,7 @@ endpoints:
         name: 'schedules[].end_time'
         description: 'Must be a valid date in the format <code>H:i</code>.'
         required: true
-        example: '11:23'
+        example: '12:18'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1736,12 +1425,12 @@ endpoints:
     cleanBodyParameters:
       name: b
       coach_id: 16
-      is_active: false
+      is_active: true
       schedules:
         -
           day_of_week: 16
-          start_time: '11:23'
-          end_time: '11:23'
+          start_time: '12:18'
+          end_time: '12:18'
     fileParameters: []
     responses: []
     responseFields: []
@@ -1950,7 +1639,7 @@ endpoints:
         name: unread
         description: ''
         required: false
-        example: true
+        example: false
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -1979,7 +1668,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      unread: true
+      unread: false
       per_page: 16
       page: 22
     fileParameters: []
@@ -2248,7 +1937,7 @@ endpoints:
         name: 'records[].status'
         description: ''
         required: true
-        example: present
+        example: excused
         type: string
         enumValues:
           - present
@@ -2262,7 +1951,7 @@ endpoints:
       records:
         -
           player_id: 16
-          status: present
+          status: excused
     fileParameters: []
     responses: []
     responseFields: []

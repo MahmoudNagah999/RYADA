@@ -28,4 +28,35 @@ class StoreMembershipPlanRequest extends FormRequest
             'is_active' => ['sometimes', 'boolean'],
         ];
     }
+
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'sport_id' => [
+                'description' => 'Id of a sport the club offers and that is active. The name is unique per sport.',
+                'example' => 3,
+            ],
+            'name' => [
+                'description' => 'Plan name, unique per sport within the club.',
+                'example' => 'Monthly Karate',
+            ],
+            'price_cents' => [
+                'description' => 'Price in integer cents (0 to 100,000,000). EGP only for now.',
+                'example' => 50000,
+            ],
+            'duration_months' => [
+                'description' => 'Duration in months (1 to 60).',
+                'example' => 1,
+            ],
+            'is_active' => [
+                'description' => 'Whether the plan can be subscribed to. Defaults to `true`.',
+                'example' => true,
+            ],
+        ];
+    }
 }

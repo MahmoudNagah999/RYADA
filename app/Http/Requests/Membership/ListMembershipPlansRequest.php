@@ -25,4 +25,23 @@ class ListMembershipPlansRequest extends FormRequest
             'is_active' => ['sometimes', 'boolean'],
         ];
     }
+
+    /**
+     * Documentation for Scribe (query string, not body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function queryParameters(): array
+    {
+        return [
+            'sport_id' => [
+                'description' => 'Only plans of this sport.',
+                'example' => 3,
+            ],
+            'is_active' => [
+                'description' => 'Filter by active flag: `1`/`0` (also accepts `true`/`false`).',
+                'example' => true,
+            ],
+        ];
+    }
 }
