@@ -1,5 +1,5 @@
-name: Endpoints
-description: ''
+name: Staff
+description: 'Manage the club users and invitations. Only the Owner can invite, change roles and remove staff (`staff.manage`); Staff can list staff and invitations (`staff.view`); Coach and Referee have no staff access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
 endpoints:
   -
     custom: []
@@ -8,12 +8,12 @@ endpoints:
     uri: api/v1/staff
     metadata:
       custom: []
-      groupName: Endpoints
-      groupDescription: ''
+      groupName: Staff
+      groupDescription: 'Manage the club users and invitations. Only the Owner can invite, change roles and remove staff (`staff.manage`); Staff can list staff and invitations (`staff.view`); Coach and Referee have no staff access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
       subgroup: ''
       subgroupDescription: ''
-      title: ''
-      description: ''
+      title: 'List staff'
+      description: 'Paginated list of the club users. Default sort is name ascending; `per_page` defaults to 25 and is capped at 100. Permission: `staff.view` (Owner and Staff); Coach and Referee get `403`.'
       authenticated: true
       deprecated: false
     headers:
@@ -23,15 +23,13 @@ endpoints:
       Accept-Language: en
     urlParameters: []
     cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
+    queryParameters:
       role:
         custom: []
         name: role
-        description: ''
+        description: 'Only users with this role: `owner`, `coach`, `staff` or `referee`.'
         required: false
-        example: architecto
+        example: coach
         type: string
         enumValues:
           - owner
@@ -44,9 +42,9 @@ endpoints:
       search:
         custom: []
         name: search
-        description: 'Must not be greater than 255 characters.'
+        description: 'Partial match on the name or the email. Must not be greater than 255 characters.'
         required: false
-        example: 'n'
+        example: mona
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -55,7 +53,7 @@ endpoints:
       sort:
         custom: []
         name: sort
-        description: ''
+        description: 'Sort column: `name`, `email` or `created_at`. Default `name`.'
         required: false
         example: name
         type: string
@@ -69,7 +67,7 @@ endpoints:
       direction:
         custom: []
         name: direction
-        description: ''
+        description: 'Sort direction: `asc` or `desc`. Default `asc`.'
         required: false
         example: asc
         type: string
@@ -82,9 +80,9 @@ endpoints:
       per_page:
         custom: []
         name: per_page
-        description: 'Must be at least 1. Must not be greater than 100.'
+        description: 'Page size (default 25, max 100). Must be at least 1. Must not be greater than 100.'
         required: false
-        example: 7
+        example: 25
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -93,23 +91,43 @@ endpoints:
       page:
         custom: []
         name: page
-        description: 'Must be at least 1.'
+        description: 'Page number. Must be at least 1.'
         required: false
-        example: 66
+        example: 1
         type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
-    cleanBodyParameters:
-      role: architecto
-      search: 'n'
+    cleanQueryParameters:
+      role: coach
+      search: mona
       sort: name
       direction: asc
-      per_page: 7
-      page: 66
+      per_page: 25
+      page: 1
+    bodyParameters: []
+    cleanBodyParameters: []
     fileParameters: []
-    responses: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": [\r\n        {\r\n            \"id\": 4,\r\n            \"name\": \"Mona Adel\",\r\n            \"email\": \"mona.adel@example.com\",\r\n            \"role\": \"coach\",\r\n            \"created_at\": \"2026-02-10T08:15:00+00:00\"\r\n        },\r\n        {\r\n            \"id\": 8,\r\n            \"name\": \"Omar Samir\",\r\n            \"email\": \"omar.samir@example.com\",\r\n            \"role\": \"staff\",\r\n            \"created_at\": \"2026-03-01T11:40:00+00:00\"\r\n        }\r\n    ],\r\n    \"links\": {\r\n        \"first\": \"http://localhost:8080/api/v1/staff?page=1\",\r\n        \"last\": \"http://localhost:8080/api/v1/staff?page=1\",\r\n        \"prev\": null,\r\n        \"next\": null\r\n    },\r\n    \"meta\": {\r\n        \"current_page\": 1,\r\n        \"from\": 1,\r\n        \"last_page\": 1,\r\n        \"links\": [\r\n            {\r\n                \"url\": null,\r\n                \"label\": \"&laquo; Previous\",\r\n                \"active\": false\r\n            },\r\n            {\r\n                \"url\": \"http://localhost:8080/api/v1/staff?page=1\",\r\n                \"label\": \"1\",\r\n                \"active\": true\r\n            },\r\n            {\r\n                \"url\": null,\r\n                \"label\": \"Next &raquo;\",\r\n                \"active\": false\r\n            }\r\n        ],\r\n        \"path\": \"http://localhost:8080/api/v1/staff\",\r\n        \"per_page\": 25,\r\n        \"to\": 2,\r\n        \"total\": 2\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'A page of club users.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `staff.view`.'
     responseFields: []
     auth:
       - headers
@@ -125,12 +143,12 @@ endpoints:
     uri: 'api/v1/staff/{user}/role'
     metadata:
       custom: []
-      groupName: Endpoints
-      groupDescription: ''
+      groupName: Staff
+      groupDescription: 'Manage the club users and invitations. Only the Owner can invite, change roles and remove staff (`staff.manage`); Staff can list staff and invitations (`staff.view`); Coach and Referee have no staff access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
       subgroup: ''
       subgroupDescription: ''
-      title: ''
-      description: ''
+      title: 'Change a staff role'
+      description: "Change a staff member's role to `coach`, `staff` or `referee`. The Owner role cannot be assigned (`staff.owner_role_not_assignable`) or changed (`staff.cannot_change_owner_role`). Promoting a user to Coach checks the coach plan limit (`403 plan.coaches_limit_reached`). An unknown or other club's user is `404`. Permission: `staff.manage` (Owner only)."
       authenticated: true
       deprecated: false
     headers:
@@ -158,9 +176,9 @@ endpoints:
       role:
         custom: []
         name: role
-        description: ''
+        description: 'New role: `coach`, `staff` or `referee`. The Owner role cannot be assigned or changed here.'
         required: true
-        example: architecto
+        example: coach
         type: string
         enumValues:
           - owner
@@ -171,9 +189,39 @@ endpoints:
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      role: architecto
+      role: coach
     fileParameters: []
-    responses: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": {\r\n        \"id\": 4,\r\n        \"name\": \"Mona Adel\",\r\n        \"email\": \"mona.adel@example.com\",\r\n        \"role\": \"staff\",\r\n        \"created_at\": \"2026-02-10T08:15:00+00:00\"\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The user with the new role.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `staff.manage` (or the coach plan limit was reached).'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: "Unknown or other club's user."
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"staff.cannot_change_owner_role\",\r\n    \"message\": \"An Owner role cannot be changed.\"\r\n}\r\n"
+        headers: []
+        description: 'The Owner role cannot be assigned or changed, or `role` failed validation.'
     responseFields: []
     auth:
       - headers
@@ -189,12 +237,12 @@ endpoints:
     uri: 'api/v1/staff/{user}'
     metadata:
       custom: []
-      groupName: Endpoints
-      groupDescription: ''
+      groupName: Staff
+      groupDescription: 'Manage the club users and invitations. Only the Owner can invite, change roles and remove staff (`staff.manage`); Staff can list staff and invitations (`staff.view`); Coach and Referee have no staff access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
       subgroup: ''
       subgroupDescription: ''
-      title: ''
-      description: ''
+      title: 'Remove a staff member'
+      description: "Permanently remove a user from the club: deletes the tokens, notifications, roles and the user row. You cannot remove yourself (`staff.cannot_remove_self`) or an Owner (`staff.cannot_remove_owner`), and the club must keep at least one Owner (`staff.last_owner_required`). Unknown or other club's user is `404`. Permission: `staff.manage` (Owner only)."
       authenticated: true
       deprecated: false
     headers:
@@ -221,7 +269,37 @@ endpoints:
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
-    responses: []
+    responses:
+      -
+        custom: []
+        status: 204
+        content: null
+        headers: []
+        description: 'No content. The user was removed.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `staff.manage`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: "Unknown or other club's user."
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"staff.cannot_remove_self\",\r\n    \"message\": \"You cannot remove your own account.\"\r\n}\r\n"
+        headers: []
+        description: 'Removing yourself, the Owner or the last Owner is not allowed.'
     responseFields: []
     auth:
       - headers
@@ -237,12 +315,12 @@ endpoints:
     uri: api/v1/staff/invitations
     metadata:
       custom: []
-      groupName: Endpoints
-      groupDescription: ''
+      groupName: Staff
+      groupDescription: 'Manage the club users and invitations. Only the Owner can invite, change roles and remove staff (`staff.manage`); Staff can list staff and invitations (`staff.view`); Coach and Referee have no staff access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
       subgroup: ''
       subgroupDescription: ''
-      title: ''
-      description: ''
+      title: 'List pending invitations'
+      description: 'Paginated list (25 per page) of invitations that are not accepted, not revoked and not expired, newest first. Permission: `staff.view` (Owner and Staff).'
       authenticated: true
       deprecated: false
     headers:
@@ -257,7 +335,25 @@ endpoints:
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
-    responses: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": [\r\n        {\r\n            \"id\": 12,\r\n            \"email\": \"mona.adel@example.com\",\r\n            \"role\": \"coach\",\r\n            \"invited_by\": 1,\r\n            \"expires_at\": \"2026-03-08T09:00:00+00:00\",\r\n            \"accepted_at\": null,\r\n            \"revoked_at\": null,\r\n            \"created_at\": \"2026-03-01T09:00:00+00:00\"\r\n        }\r\n    ],\r\n    \"links\": {\r\n        \"first\": \"http://localhost:8080/api/v1/staff/invitations?page=1\",\r\n        \"last\": \"http://localhost:8080/api/v1/staff/invitations?page=1\",\r\n        \"prev\": null,\r\n        \"next\": null\r\n    },\r\n    \"meta\": {\r\n        \"current_page\": 1,\r\n        \"from\": 1,\r\n        \"last_page\": 1,\r\n        \"links\": [\r\n            {\r\n                \"url\": null,\r\n                \"label\": \"&laquo; Previous\",\r\n                \"active\": false\r\n            },\r\n            {\r\n                \"url\": \"http://localhost:8080/api/v1/staff/invitations?page=1\",\r\n                \"label\": \"1\",\r\n                \"active\": true\r\n            },\r\n            {\r\n                \"url\": null,\r\n                \"label\": \"Next &raquo;\",\r\n                \"active\": false\r\n            }\r\n        ],\r\n        \"path\": \"http://localhost:8080/api/v1/staff/invitations\",\r\n        \"per_page\": 25,\r\n        \"to\": 1,\r\n        \"total\": 1\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'A page of pending invitations.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `staff.view`.'
     responseFields: []
     auth:
       - headers
@@ -273,12 +369,12 @@ endpoints:
     uri: api/v1/staff/invitations
     metadata:
       custom: []
-      groupName: Endpoints
-      groupDescription: ''
+      groupName: Staff
+      groupDescription: 'Manage the club users and invitations. Only the Owner can invite, change roles and remove staff (`staff.manage`); Staff can list staff and invitations (`staff.view`); Coach and Referee have no staff access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
       subgroup: ''
       subgroupDescription: ''
-      title: ''
-      description: ''
+      title: 'Invite a staff member'
+      description: 'Invite a `coach`, `staff` or `referee` by email. The plain token is sent only in the invitation link and stored as a SHA-256 hash; the email uses the recipient locale. A registered email returns `422 staff.email_taken`; the Owner role cannot be invited (`422 staff.owner_role_not_assignable`); a live pending invitation for the same email returns `409 staff.invitation_pending`, and a new invitation replaces an expired one. Permission: `staff.manage` (Owner only).'
       authenticated: true
       deprecated: false
     headers:
@@ -294,9 +390,9 @@ endpoints:
       email:
         custom: []
         name: email
-        description: 'Must be a valid email address. Must not be greater than 255 characters.'
+        description: 'Email of the invitee. It must not be registered yet, and the same email cannot already have a live pending invitation. Must be a valid email address. Must not be greater than 255 characters.'
         required: true
-        example: gbailey@example.net
+        example: mona.adel@example.com
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -305,9 +401,9 @@ endpoints:
       role:
         custom: []
         name: role
-        description: ''
+        description: 'Role assigned on acceptance: `coach`, `staff` or `referee`. The Owner role cannot be invited.'
         required: true
-        example: architecto
+        example: coach
         type: string
         enumValues:
           - owner
@@ -318,10 +414,40 @@ endpoints:
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      email: gbailey@example.net
-      role: architecto
+      email: mona.adel@example.com
+      role: coach
     fileParameters: []
-    responses: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: "{\r\n    \"data\": {\r\n        \"id\": 12,\r\n        \"email\": \"mona.adel@example.com\",\r\n        \"role\": \"coach\",\r\n        \"invited_by\": 1,\r\n        \"expires_at\": \"2026-03-08T09:00:00+00:00\",\r\n        \"accepted_at\": null,\r\n        \"revoked_at\": null,\r\n        \"created_at\": \"2026-03-01T09:00:00+00:00\"\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The pending invitation.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `staff.manage`.'
+      -
+        custom: []
+        status: 409
+        content: "{\r\n    \"code\": \"staff.invitation_pending\",\r\n    \"message\": \"A pending invitation already exists for this email address.\"\r\n}\r\n"
+        headers: []
+        description: 'A live pending invitation already exists for this email.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"staff.email_taken\",\r\n    \"message\": \"This email address is already registered.\"\r\n}\r\n"
+        headers: []
+        description: 'The email is already registered, the Owner role was requested, or validation failed.'
     responseFields: []
     auth:
       - headers
@@ -337,12 +463,12 @@ endpoints:
     uri: 'api/v1/staff/invitations/{invitation}'
     metadata:
       custom: []
-      groupName: Endpoints
-      groupDescription: ''
+      groupName: Staff
+      groupDescription: 'Manage the club users and invitations. Only the Owner can invite, change roles and remove staff (`staff.manage`); Staff can list staff and invitations (`staff.view`); Coach and Referee have no staff access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
       subgroup: ''
       subgroupDescription: ''
-      title: ''
-      description: ''
+      title: 'Revoke an invitation'
+      description: "Revoke a pending invitation. Revoking an already revoked invitation is a no-op (`204`); an accepted invitation or another club's invitation is `404`. Permission: `staff.manage` (Owner only)."
       authenticated: true
       deprecated: false
     headers:
@@ -369,2879 +495,31 @@ endpoints:
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: api/v1/players
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      name:
-        custom: []
-        name: name
-        description: 'Must not be greater than 255 characters.'
-        required: true
-        example: b
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      national_id:
-        custom: []
-        name: national_id
-        description: ''
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      birth_date:
-        custom: []
-        name: birth_date
-        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>today</code>.'
-        required: false
-        example: '2023-01-01'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      gender:
-        custom: []
-        name: gender
-        description: ''
-        required: false
-        example: female
-        type: string
-        enumValues:
-          - male
-          - female
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      phone:
-        custom: []
-        name: phone
-        description: 'Must match the regex /^\+?[0-9]{7,15}$/.'
-        required: false
-        example: '+6425593142'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-    cleanBodyParameters:
-      name: b
-      national_id: architecto
-      birth_date: '2023-01-01'
-      gender: female
-      phone: '+6425593142'
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/v1/players/{player}'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      player:
-        custom: []
-        name: player
-        description: 'The player.'
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      player: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: api/v1/players
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      search:
-        custom: []
-        name: search
-        description: 'Must not be greater than 100 characters.'
-        required: false
-        example: b
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      gender:
-        custom: []
-        name: gender
-        description: ''
-        required: false
-        example: male
-        type: string
-        enumValues:
-          - male
-          - female
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      age_min:
-        custom: []
-        name: age_min
-        description: 'Must be at least 0. Must not be greater than 120.'
-        required: false
-        example: 22
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      age_max:
-        custom: []
-        name: age_max
-        description: 'Must be at least 0. Must not be greater than 120.'
-        required: false
-        example: 7
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      sort:
-        custom: []
-        name: sort
-        description: ''
-        required: false
-        example: '-name'
-        type: string
-        enumValues:
-          - name
-          - '-name'
-          - birth_date
-          - '-birth_date'
-          - created_at
-          - '-created_at'
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      per_page:
-        custom: []
-        name: per_page
-        description: 'Must be at least 1.'
-        required: false
-        example: 66
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      page:
-        custom: []
-        name: page
-        description: 'Must be at least 1.'
-        required: false
-        example: 27
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-    cleanBodyParameters:
-      search: b
-      gender: male
-      age_min: 22
-      age_max: 7
-      sort: '-name'
-      per_page: 66
-      page: 27
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - PUT
-    uri: 'api/v1/players/{player}'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      player:
-        custom: []
-        name: player
-        description: 'The player.'
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      player: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      name:
-        custom: []
-        name: name
-        description: 'Must not be greater than 255 characters.'
-        required: true
-        example: b
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      national_id:
-        custom: []
-        name: national_id
-        description: ''
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      birth_date:
-        custom: []
-        name: birth_date
-        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>today</code>.'
-        required: false
-        example: '2023-01-01'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      gender:
-        custom: []
-        name: gender
-        description: ''
-        required: false
-        example: male
-        type: string
-        enumValues:
-          - male
-          - female
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      phone:
-        custom: []
-        name: phone
-        description: 'Must match the regex /^\+?[0-9]{7,15}$/.'
-        required: false
-        example: '+6425593142'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-    cleanBodyParameters:
-      name: b
-      national_id: architecto
-      birth_date: '2023-01-01'
-      gender: male
-      phone: '+6425593142'
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - DELETE
-    uri: 'api/v1/players/{player}'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      player:
-        custom: []
-        name: player
-        description: 'The player.'
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      player: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/v1/players/{player}/sports'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      player:
-        custom: []
-        name: player
-        description: 'The player.'
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      player: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: 'api/v1/players/{player}/sports'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      player:
-        custom: []
-        name: player
-        description: 'The player.'
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      player: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      sport_id:
-        custom: []
-        name: sport_id
-        description: 'Must match an existing stored value.'
-        required: true
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      sport_id: 16
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - DELETE
-    uri: 'api/v1/players/{player}/sports/{sport}'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      player:
-        custom: []
-        name: player
-        description: 'The player.'
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      sport:
-        custom: []
-        name: sport
-        description: 'The sport.'
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      player: '564'
-      sport: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/v1/players/{player}/subscriptions'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      player:
-        custom: []
-        name: player
-        description: 'The player.'
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      player: '564'
-    queryParameters:
-      player_id:
-        custom: []
-        name: player_id
-        description: 'Only subscriptions of this player.'
-        required: false
-        example: 12
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      membership_plan_id:
-        custom: []
-        name: membership_plan_id
-        description: 'Only subscriptions of this membership plan.'
-        required: false
-        example: 3
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      status:
-        custom: []
-        name: status
-        description: 'Computed status: `active`, `expired` or `cancelled`.'
-        required: false
-        example: active
-        type: string
-        enumValues:
-          - active
-          - expired
-          - cancelled
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      sort:
-        custom: []
-        name: sort
-        description: 'One of `starts_on`, `ends_on`, `created_at`. Prefix with `-` for descending. Default `-starts_on`.'
-        required: false
-        example: '-ends_on'
-        type: string
-        enumValues:
-          - starts_on
-          - '-starts_on'
-          - ends_on
-          - '-ends_on'
-          - created_at
-          - '-created_at'
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      per_page:
-        custom: []
-        name: per_page
-        description: 'Page size (default 25, max 100). Must be at least 1.'
-        required: false
-        example: 25
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      page:
-        custom: []
-        name: page
-        description: 'Must be at least 1.'
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-    cleanQueryParameters:
-      player_id: 12
-      membership_plan_id: 3
-      status: active
-      sort: '-ends_on'
-      per_page: 25
-      page: 16
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: 'api/v1/players/{player}/subscriptions'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      player:
-        custom: []
-        name: player
-        description: 'The player.'
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      player: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      membership_plan_id:
-        custom: []
-        name: membership_plan_id
-        description: ''
-        required: true
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      starts_on:
-        custom: []
-        name: starts_on
-        description: 'Must be a valid date in the format <code>Y-m-d</code>.'
-        required: false
-        example: '2026-12-08'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      discount:
-        custom: []
-        name: discount
-        description: ''
-        required: false
-        example: null
-        type: object
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      discount.type:
-        custom: []
-        name: discount.type
-        description: 'This field is required when <code>discount</code> is present.'
-        required: false
-        example: fixed
-        type: string
-        enumValues:
-          - percent
-          - fixed
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      discount.value:
-        custom: []
-        name: discount.value
-        description: 'This field is required when <code>discount</code> is present. Must be at least 0.'
-        required: false
-        example: 39
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      membership_plan_id: 16
-      starts_on: '2026-12-08'
-      discount:
-        type: fixed
-        value: 39
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: api/v1/player-subscriptions
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters:
-      player_id:
-        custom: []
-        name: player_id
-        description: 'Only subscriptions of this player.'
-        required: false
-        example: 12
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      membership_plan_id:
-        custom: []
-        name: membership_plan_id
-        description: 'Only subscriptions of this membership plan.'
-        required: false
-        example: 3
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      status:
-        custom: []
-        name: status
-        description: 'Computed status: `active`, `expired` or `cancelled`.'
-        required: false
-        example: active
-        type: string
-        enumValues:
-          - active
-          - expired
-          - cancelled
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      sort:
-        custom: []
-        name: sort
-        description: 'One of `starts_on`, `ends_on`, `created_at`. Prefix with `-` for descending. Default `-starts_on`.'
-        required: false
-        example: '-ends_on'
-        type: string
-        enumValues:
-          - starts_on
-          - '-starts_on'
-          - ends_on
-          - '-ends_on'
-          - created_at
-          - '-created_at'
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      per_page:
-        custom: []
-        name: per_page
-        description: 'Page size (default 25, max 100). Must be at least 1.'
-        required: false
-        example: 25
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      page:
-        custom: []
-        name: page
-        description: 'Must be at least 1.'
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-    cleanQueryParameters:
-      player_id: 12
-      membership_plan_id: 3
-      status: active
-      sort: '-ends_on'
-      per_page: 25
-      page: 16
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: api/v1/player-subscriptions/due
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      type:
-        custom: []
-        name: type
-        description: ''
-        required: false
-        example: unpaid
-        type: string
-        enumValues:
-          - expiring
-          - unpaid
-          - all
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      expiring_within_days:
-        custom: []
-        name: expiring_within_days
-        description: 'Must be at least 0. Must not be greater than 60.'
-        required: false
-        example: 1
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      per_page:
-        custom: []
-        name: per_page
-        description: 'Must be at least 1.'
-        required: false
-        example: 22
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      page:
-        custom: []
-        name: page
-        description: 'Must be at least 1.'
-        required: false
-        example: 67
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      type: unpaid
-      expiring_within_days: 1
-      per_page: 22
-      page: 67
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/v1/player-subscriptions/{subscription}'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      subscription:
-        custom: []
-        name: subscription
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      subscription: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: 'api/v1/player-subscriptions/{subscription}/renew'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      subscription:
-        custom: []
-        name: subscription
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      subscription: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      discount:
-        custom: []
-        name: discount
-        description: ''
-        required: false
-        example: null
-        type: object
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      discount.type:
-        custom: []
-        name: discount.type
-        description: 'This field is required when <code>discount</code> is present.'
-        required: false
-        example: fixed
-        type: string
-        enumValues:
-          - percent
-          - fixed
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      discount.value:
-        custom: []
-        name: discount.value
-        description: 'This field is required when <code>discount</code> is present. Must be at least 0.'
-        required: false
-        example: 27
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      discount:
-        type: fixed
-        value: 27
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: 'api/v1/player-subscriptions/{subscription}/cancel'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      subscription:
-        custom: []
-        name: subscription
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      subscription: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/v1/player-subscriptions/{subscription}/payments'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      subscription:
-        custom: []
-        name: subscription
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      subscription: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: 'api/v1/player-subscriptions/{subscription}/payments'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      subscription:
-        custom: []
-        name: subscription
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      subscription: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      amount_cents:
-        custom: []
-        name: amount_cents
-        description: 'Must be at least 1. Must not be greater than 100000000.'
-        required: true
-        example: 1
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      method:
-        custom: []
-        name: method
-        description: ''
-        required: true
-        example: mobile_wallet
-        type: string
-        enumValues:
-          - cash
-          - card
-          - bank_transfer
-          - mobile_wallet
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      paid_on:
-        custom: []
-        name: paid_on
-        description: 'Must be a valid date in the format <code>Y-m-d</code>.'
-        required: false
-        example: '2026-12-08'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      reference:
-        custom: []
-        name: reference
-        description: 'Must not be greater than 100 characters.'
-        required: false
-        example: 'n'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      note:
-        custom: []
-        name: note
-        description: 'Must not be greater than 255 characters.'
-        required: false
-        example: g
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-    cleanBodyParameters:
-      amount_cents: 1
-      method: mobile_wallet
-      paid_on: '2026-12-08'
-      reference: 'n'
-      note: g
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/v1/player-subscriptions/{subscription}/balance'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      subscription:
-        custom: []
-        name: subscription
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      subscription: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/v1/payments/{payment}/receipt'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      payment:
-        custom: []
-        name: payment
-        description: 'The payment.'
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      payment: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: 'api/v1/payments/{payment}/void'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      payment:
-        custom: []
-        name: payment
-        description: 'The payment.'
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      payment: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      reason:
-        custom: []
-        name: reason
-        description: 'Must not be greater than 255 characters.'
-        required: true
-        example: b
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      reason: b
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: 'api/v1/payments/{payment}/refunds'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      payment:
-        custom: []
-        name: payment
-        description: 'The payment.'
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      payment: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      amount_cents:
-        custom: []
-        name: amount_cents
-        description: 'Must be at least 1. Must not be greater than 100000000.'
-        required: true
-        example: 1
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      method:
-        custom: []
-        name: method
-        description: ''
-        required: true
-        example: cash
-        type: string
-        enumValues:
-          - cash
-          - card
-          - bank_transfer
-          - mobile_wallet
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      refunded_on:
-        custom: []
-        name: refunded_on
-        description: 'Must be a valid date in the format <code>Y-m-d</code>.'
-        required: false
-        example: '2026-12-08'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      reason:
-        custom: []
-        name: reason
-        description: 'Must not be greater than 255 characters.'
-        required: true
-        example: 'n'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      amount_cents: 1
-      method: cash
-      refunded_on: '2026-12-08'
-      reason: 'n'
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: api/v1/membership-plans
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      sport_id:
-        custom: []
-        name: sport_id
-        description: ''
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      is_active:
-        custom: []
-        name: is_active
-        description: ''
-        required: false
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      sport_id: 16
-      is_active: false
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: api/v1/membership-plans
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      sport_id:
-        custom: []
-        name: sport_id
-        description: 'Must match an existing stored value.'
-        required: true
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      name:
-        custom: []
-        name: name
-        description: 'Must be at least 1 character. Must not be greater than 100 characters.'
-        required: true
-        example: 'n'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      price_cents:
-        custom: []
-        name: price_cents
-        description: 'Must be at least 0. Must not be greater than 100000000.'
-        required: true
-        example: 7
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      duration_months:
-        custom: []
-        name: duration_months
-        description: 'Must be at least 1. Must not be greater than 60.'
-        required: true
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      is_active:
-        custom: []
-        name: is_active
-        description: ''
-        required: false
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      sport_id: 16
-      name: 'n'
-      price_cents: 7
-      duration_months: 16
-      is_active: false
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/v1/membership-plans/{plan}'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      plan:
-        custom: []
-        name: plan
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      plan: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - PUT
-    uri: 'api/v1/membership-plans/{plan}'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      plan:
-        custom: []
-        name: plan
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      plan: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      sport_id:
-        custom: []
-        name: sport_id
-        description: ''
-        required: false
-        example: null
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      name:
-        custom: []
-        name: name
-        description: 'Must be at least 1 character. Must not be greater than 100 characters.'
-        required: true
-        example: b
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      price_cents:
-        custom: []
-        name: price_cents
-        description: 'Must be at least 0. Must not be greater than 100000000.'
-        required: true
-        example: 22
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      duration_months:
-        custom: []
-        name: duration_months
-        description: 'Must be at least 1. Must not be greater than 60.'
-        required: true
-        example: 7
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      is_active:
-        custom: []
-        name: is_active
-        description: ''
-        required: true
-        example: true
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      name: b
-      price_cents: 22
-      duration_months: 7
-      is_active: true
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: api/v1/training-groups
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      sport_id:
-        custom: []
-        name: sport_id
-        description: ''
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      is_active:
-        custom: []
-        name: is_active
-        description: ''
-        required: false
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      sport_id: 16
-      is_active: false
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: api/v1/training-groups
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      name:
-        custom: []
-        name: name
-        description: 'Must be at least 1 character. Must not be greater than 100 characters.'
-        required: true
-        example: b
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      coach_id:
-        custom: []
-        name: coach_id
-        description: ''
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      schedules:
-        custom: []
-        name: schedules
-        description: 'Must not have more than 21 items.'
-        required: false
-        example: null
-        type: 'object[]'
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      sport_id:
-        custom: []
-        name: sport_id
-        description: 'Must match an existing stored value.'
-        required: true
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      is_active:
-        custom: []
-        name: is_active
-        description: ''
-        required: false
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      'schedules[].day_of_week':
-        custom: []
-        name: 'schedules[].day_of_week'
-        description: ''
-        required: true
-        example: 16
-        type: integer
-        enumValues:
-          - 0
-          - 1
-          - 2
-          - 3
-          - 4
-          - 5
-          - 6
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      'schedules[].start_time':
-        custom: []
-        name: 'schedules[].start_time'
-        description: 'Must be a valid date in the format <code>H:i</code>.'
-        required: true
-        example: '11:04'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      'schedules[].end_time':
-        custom: []
-        name: 'schedules[].end_time'
-        description: 'Must be a valid date in the format <code>H:i</code>.'
-        required: true
-        example: '11:04'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      name: b
-      coach_id: 16
-      sport_id: 16
-      is_active: false
-      schedules:
-        -
-          day_of_week: 16
-          start_time: '11:04'
-          end_time: '11:04'
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/v1/training-groups/{group}'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      group:
-        custom: []
-        name: group
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      group: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - PUT
-    uri: 'api/v1/training-groups/{group}'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      group:
-        custom: []
-        name: group
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      group: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      name:
-        custom: []
-        name: name
-        description: 'Must be at least 1 character. Must not be greater than 100 characters.'
-        required: true
-        example: b
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      coach_id:
-        custom: []
-        name: coach_id
-        description: ''
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      schedules:
-        custom: []
-        name: schedules
-        description: 'Must not have more than 21 items.'
-        required: false
-        example: null
-        type: 'object[]'
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      sport_id:
-        custom: []
-        name: sport_id
-        description: ''
-        required: false
-        example: null
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      is_active:
-        custom: []
-        name: is_active
-        description: ''
-        required: true
-        example: true
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      'schedules[].day_of_week':
-        custom: []
-        name: 'schedules[].day_of_week'
-        description: ''
-        required: true
-        example: 16
-        type: integer
-        enumValues:
-          - 0
-          - 1
-          - 2
-          - 3
-          - 4
-          - 5
-          - 6
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      'schedules[].start_time':
-        custom: []
-        name: 'schedules[].start_time'
-        description: 'Must be a valid date in the format <code>H:i</code>.'
-        required: true
-        example: '11:04'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      'schedules[].end_time':
-        custom: []
-        name: 'schedules[].end_time'
-        description: 'Must be a valid date in the format <code>H:i</code>.'
-        required: true
-        example: '11:04'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      name: b
-      coach_id: 16
-      is_active: true
-      schedules:
-        -
-          day_of_week: 16
-          start_time: '11:04'
-          end_time: '11:04'
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/v1/training-groups/{group}/players'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      group:
-        custom: []
-        name: group
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      group: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: 'api/v1/training-groups/{group}/players'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      group:
-        custom: []
-        name: group
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      group: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      player_id:
-        custom: []
-        name: player_id
-        description: ''
-        required: true
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      player_id: 16
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - DELETE
-    uri: 'api/v1/training-groups/{group}/players/{player}'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      group:
-        custom: []
-        name: group
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      player:
-        custom: []
-        name: player
-        description: 'The player.'
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      group: '564'
-      player: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: api/v1/notifications
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      unread:
-        custom: []
-        name: unread
-        description: ''
-        required: false
-        example: true
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      per_page:
-        custom: []
-        name: per_page
-        description: 'Must be at least 1.'
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      page:
-        custom: []
-        name: page
-        description: 'Must be at least 1.'
-        required: false
-        example: 22
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      unread: true
-      per_page: 16
-      page: 22
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: api/v1/notifications/unread-count
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: api/v1/notifications/read-all
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: 'api/v1/notifications/{notification}/read'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      notification:
-        custom: []
-        name: notification
-        description: 'The notification.'
-        required: true
-        example: BcECdBDA-CdED-bFEA-CbCE-BcCdeBfbbebc
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      notification: BcECdBDA-CdED-bFEA-CbCE-BcCdeBfbbebc
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: 'api/v1/training-groups/{group}/attendance'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      group:
-        custom: []
-        name: group
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      group: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      date:
-        custom: []
-        name: date
-        description: 'Must be a valid date in the format <code>Y-m-d</code>.'
-        required: true
-        example: '2026-12-08'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      date: '2026-12-08'
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: 'api/v1/training-groups/{group}/attendance'
-    metadata:
-      custom: []
-      groupName: Endpoints
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_TOKEN}'
-      Content-Type: application/json
-      Accept: application/json
-      Accept-Language: en
-    urlParameters:
-      group:
-        custom: []
-        name: group
-        description: ''
-        required: true
-        example: '564'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      group: '564'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      date:
-        custom: []
-        name: date
-        description: 'Must be a valid date in the format <code>Y-m-d</code>.'
-        required: true
-        example: '2026-12-08'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      records:
-        custom: []
-        name: records
-        description: 'Must have at least 1 items. Must not have more than 200 items.'
-        required: true
-        example:
-          - []
-        type: 'object[]'
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      'records[].player_id':
-        custom: []
-        name: 'records[].player_id'
-        description: ''
-        required: true
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-      'records[].status':
-        custom: []
-        name: 'records[].status'
-        description: ''
-        required: true
-        example: present
-        type: string
-        enumValues:
-          - present
-          - absent
-          - excused
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      date: '2026-12-08'
-      records:
-        -
-          player_id: 16
-          status: present
-    fileParameters: []
-    responses: []
+    responses:
+      -
+        custom: []
+        status: 204
+        content: null
+        headers: []
+        description: 'No content. The invitation is revoked.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `staff.manage`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: "Unknown, accepted or other club's invitation."
     responseFields: []
     auth:
       - headers

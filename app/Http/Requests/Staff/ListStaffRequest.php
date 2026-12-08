@@ -33,4 +33,39 @@ class ListStaffRequest extends FormRequest
     {
         return ListStaffData::fromArray($this->validated());
     }
+
+    /**
+     * Documentation for Scribe (query string, not body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function queryParameters(): array
+    {
+        return [
+            'role' => [
+                'description' => 'Only users with this role: `owner`, `coach`, `staff` or `referee`.',
+                'example' => 'coach',
+            ],
+            'search' => [
+                'description' => 'Partial match on the name or the email.',
+                'example' => 'mona',
+            ],
+            'sort' => [
+                'description' => 'Sort column: `name`, `email` or `created_at`. Default `name`.',
+                'example' => 'name',
+            ],
+            'direction' => [
+                'description' => 'Sort direction: `asc` or `desc`. Default `asc`.',
+                'example' => 'asc',
+            ],
+            'per_page' => [
+                'description' => 'Page size (default 25, max 100).',
+                'example' => 25,
+            ],
+            'page' => [
+                'description' => 'Page number.',
+                'example' => 1,
+            ],
+        ];
+    }
 }

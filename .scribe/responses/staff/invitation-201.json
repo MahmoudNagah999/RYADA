@@ -1,0 +1,12 @@
+{
+    "data": {
+        "id": 12,
+        "email": "mona.adel@example.com",
+        "role": "coach",
+        "invited_by": 1,
+        "expires_at": "2026-03-08T09:00:00+00:00",
+        "accepted_at": null,
+        "revoked_at": null,
+        "created_at": "2026-03-01T09:00:00+00:00"
+    }
+}

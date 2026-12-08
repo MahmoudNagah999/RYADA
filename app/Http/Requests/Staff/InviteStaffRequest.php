@@ -32,4 +32,23 @@ class InviteStaffRequest extends FormRequest
             'locale' => app()->getLocale(),
         ]);
     }
+
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'email' => [
+                'description' => 'Email of the invitee. It must not be registered yet, and the same email cannot already have a live pending invitation.',
+                'example' => 'mona.adel@example.com',
+            ],
+            'role' => [
+                'description' => 'Role assigned on acceptance: `coach`, `staff` or `referee`. The Owner role cannot be invited.',
+                'example' => 'coach',
+            ],
+        ];
+    }
 }
