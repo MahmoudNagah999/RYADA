@@ -33,4 +33,14 @@ class ListPaymentsRequest extends FormRequest
     {
         return [];
     }
+
+    /**
+     * Documentation for Scribe (this endpoint has no query parameters).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function queryParameters(): array
+    {
+        return [];
+    }
 }

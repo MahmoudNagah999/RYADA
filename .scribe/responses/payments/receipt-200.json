@@ -1,0 +1,36 @@
+{
+  "data": {
+    "receipt_code": "RCP-000007",
+    "paid_on": "2026-12-07",
+    "amount_cents": 50000,
+    "method": "bank_transfer",
+    "reference": null,
+    "voided": false,
+    "club": {
+      "name": "Example Sports Club",
+      "contact_email": null,
+      "contact_phone": null,
+      "address": null,
+      "city": "Cairo"
+    },
+    "player": {
+      "id": 15,
+      "name": "Sample Player"
+    },
+    "subscription": {
+      "id": 42,
+      "plan": "Monthly Karate",
+      "starts_on": "2026-11-14",
+      "ends_on": "2026-12-14",
+      "total_cents": 50000
+    },
+    "balance": {
+      "total_cents": 50000,
+      "paid_cents": 50000,
+      "refunded_cents": 0,
+      "net_paid_cents": 50000,
+      "outstanding_cents": 0,
+      "status": "paid"
+    }
+  }
+}

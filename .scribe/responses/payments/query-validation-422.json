@@ -1,0 +1,15 @@
+{
+  "code": "validation.failed",
+  "message": "The given data was invalid.",
+  "errors": {
+    "type": [
+      "The selected type is invalid."
+    ],
+    "expiring_within_days": [
+      "The expiring within days field must not be greater than 60."
+    ],
+    "per_page": [
+      "The items per page field must be at least 1."
+    ]
+  }
+}

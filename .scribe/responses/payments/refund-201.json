@@ -1,0 +1,12 @@
+{
+  "data": {
+    "id": 5,
+    "refund_number": 1,
+    "refund_code": "REF-000001",
+    "amount_cents": 10000,
+    "method": "bank_transfer",
+    "refunded_on": "2026-12-08",
+    "reason": "Partial refund",
+    "created_at": "2026-12-08T10:00:00+00:00"
+  }
+}

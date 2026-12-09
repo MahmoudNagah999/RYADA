@@ -1,0 +1,9 @@
+{
+  "code": "validation.failed",
+  "message": "The given data was invalid.",
+  "errors": {
+    "reason": [
+      "The reason field is required."
+    ]
+  }
+}

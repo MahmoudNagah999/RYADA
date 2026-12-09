@@ -36,6 +36,21 @@ class VoidPaymentRequest extends FormRequest
         ];
     }
 
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'reason' => [
+                'description' => 'Required reason for voiding this payment (maximum 255 characters).',
+                'example' => 'Duplicate entry',
+            ],
+        ];
+    }
+
     public function toData(int $paymentId, ?int $voidedBy): VoidPaymentData
     {
         return new VoidPaymentData(

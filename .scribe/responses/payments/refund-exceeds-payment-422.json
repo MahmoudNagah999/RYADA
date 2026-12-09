@@ -1,0 +1,4 @@
+{
+  "code": "payment.refund_exceeds_payment",
+  "message": "The refund exceeds the refundable amount of 30000 cents."
+}

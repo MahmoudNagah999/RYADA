@@ -1,0 +1,4 @@
+{
+  "code": "payment.subscription_cancelled",
+  "message": "A cancelled subscription cannot receive payments."
+}

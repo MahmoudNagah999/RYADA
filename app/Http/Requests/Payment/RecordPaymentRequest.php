@@ -43,6 +43,37 @@ class RecordPaymentRequest extends FormRequest
         ];
     }
 
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'amount_cents' => [
+                'description' => 'Payment amount as integer cents (1–100,000,000), not greater than the outstanding balance.',
+                'example' => 25000,
+            ],
+            'method' => [
+                'description' => 'Payment method: `cash`, `card`, `bank_transfer`, or `mobile_wallet`.',
+                'example' => 'cash',
+            ],
+            'paid_on' => [
+                'description' => 'Optional payment date in `Y-m-d` format. Defaults to today in the subscriptions timezone and cannot be in the future.',
+                'example' => '2026-11-20',
+            ],
+            'reference' => [
+                'description' => 'Optional payment reference (maximum 100 characters).',
+                'example' => 'REF-EXAMPLE-001',
+            ],
+            'note' => [
+                'description' => 'Optional note (maximum 255 characters).',
+                'example' => 'Monthly dues',
+            ],
+        ];
+    }
+
     public function toData(int $subscriptionId, ?int $recordedBy): RecordPaymentData
     {
         return new RecordPaymentData(

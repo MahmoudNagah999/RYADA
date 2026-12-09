@@ -1,0 +1,4 @@
+{
+  "code": "payment.void_has_refunds",
+  "message": "A payment with refunds cannot be voided."
+}

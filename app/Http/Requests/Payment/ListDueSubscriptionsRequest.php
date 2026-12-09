@@ -34,6 +34,33 @@ class ListDueSubscriptionsRequest extends FormRequest
         ];
     }
 
+    /**
+     * Documentation for Scribe (query string).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function queryParameters(): array
+    {
+        return [
+            'type' => [
+                'description' => 'Which subscriptions to include: `expiring`, `unpaid`, or `all` (default).',
+                'example' => 'expiring',
+            ],
+            'expiring_within_days' => [
+                'description' => 'For expiring subscriptions, include end dates within this many days from today (0–60; default 7).',
+                'example' => 7,
+            ],
+            'per_page' => [
+                'description' => 'Results per page (default 25, maximum 100).',
+                'example' => 25,
+            ],
+            'page' => [
+                'description' => 'Page number, starting at 1.',
+                'example' => 1,
+            ],
+        ];
+    }
+
     public function toData(): ListDueSubscriptionsData
     {
         return new ListDueSubscriptionsData(
