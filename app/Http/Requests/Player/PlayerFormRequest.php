@@ -38,7 +38,7 @@ abstract class PlayerFormRequest extends FormRequest
             ],
             'national_id' => [
                 'description' => 'Optional 14-digit Egyptian national ID. When given, `birth_date` and `gender` are derived from it and a conflicting value is rejected (`player.national_id_mismatch`). A duplicate in the same club returns `player.national_id_taken`.',
-                'example' => '30001011234567',
+                'example' => '30001011234577',
             ],
             'birth_date' => [
                 'description' => 'Birth date as `Y-m-d`, today or earlier. Required when `national_id` is absent (`player.birth_data_required`).',
