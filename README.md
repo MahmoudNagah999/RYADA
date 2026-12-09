@@ -179,6 +179,10 @@ php artisan migrate:fresh
 php artisan db:seed --class=PerformanceSeeder
 ```
 
+## API documentation
+
+Generate the docs with `php artisan scribe:generate` or `powershell -ExecutionPolicy Bypass -File .\scripts\export-api-docs.ps1`. On a host install (for example Herd or `php artisan serve`), read the interactive docs at `/docs`; the committed exports are [OpenAPI](docs/api/openapi.yaml), [Postman](docs/api/postman-collection.json) and the [error codes](docs/api/error-codes.md) page. Send a Bearer token and `Accept-Language`; errors use `code` and `message` (`422` may add `errors`), while token abilities `read` and `write` cap access before role permissions. The Scribe writer workaround applies on Windows only. `/docs` is not available in the Docker stack yet because Scribe is a dev dependency; production docs are for release issue #38.
+
 ## Architecture decisions
 
 - [ADR-001: Tenancy strategy](docs/adr/001-tenancy-strategy.md)
