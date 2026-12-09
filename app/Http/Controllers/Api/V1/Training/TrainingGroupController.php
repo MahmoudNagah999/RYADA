@@ -16,9 +16,24 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
+use Knuckles\Scribe\Attributes\Endpoint;
+use Knuckles\Scribe\Attributes\Group;
+use Knuckles\Scribe\Attributes\ResponseFromFile;
 
+#[Group(
+    'Training',
+    'Training groups, their members and attendance. Reading groups needs `training_groups.view` (Owner, Staff, Coach); managing needs `training_groups.manage` (Owner, Staff); attendance needs `attendance.view` / `attendance.record` and, for a Coach, only the groups they coach. Referee has no access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+)]
 class TrainingGroupController
 {
+    #[Endpoint(
+        'List training groups',
+        'Return the club groups, sorted by sport and name. No pagination. Filter with `sport_id` and `is_active`. Permission: `training_groups.view`.'
+    )]
+    #[ResponseFromFile('.scribe/responses/training-groups/groups-index-200.json', 200, description: 'The training groups of the club.')]
+    #[ResponseFromFile('.scribe/responses/errors/unauthorized-401.json', 401, description: 'Missing or invalid token.')]
+    #[ResponseFromFile('.scribe/responses/errors/forbidden-403.json', 403, description: 'The user lacks `training_groups.view`.')]
+    #[ResponseFromFile('.scribe/responses/training-groups/query-validation-422.json', 422, description: 'A query filter has an invalid value.')]
     public function index(ListTrainingGroupsRequest $request, ListTrainingGroupsAction $action): AnonymousResourceCollection
     {
         $groups = $action->execute(
@@ -29,6 +44,14 @@ class TrainingGroupController
         return TrainingGroupResource::collection($groups);
     }
 
+    #[Endpoint(
+        'Create a training group',
+        'Create a group for an active sport the club offers. The optional coach must be a Coach in this club. Schedules must not overlap. Rule errors include `training_group.sport_not_offered`, `sport.inactive`, `training_group.name_taken`, `training_group.coach_invalid`, `training_group.schedule_invalid` and `training_group.schedule_overlap`. Permission: `training_groups.manage`.'
+    )]
+    #[ResponseFromFile('.scribe/responses/training-groups/group-201.json', 201, description: 'The created training group.')]
+    #[ResponseFromFile('.scribe/responses/errors/unauthorized-401.json', 401, description: 'Missing or invalid token.')]
+    #[ResponseFromFile('.scribe/responses/errors/forbidden-403.json', 403, description: 'The user lacks `training_groups.manage`.')]
+    #[ResponseFromFile('.scribe/responses/errors/validation-422.json', 422, description: 'Example request-validation error; business-rule failures also return `422`.')]
     public function store(StoreTrainingGroupRequest $request, CreateTrainingGroupAction $action): JsonResponse
     {
         $user = $request->user();
@@ -48,6 +71,14 @@ class TrainingGroupController
             ->setStatusCode(201);
     }
 
+    #[Endpoint(
+        'Get a training group',
+        'Return one group from the current club. An id from another club is `404`. Permission: `training_groups.view`.'
+    )]
+    #[ResponseFromFile('.scribe/responses/training-groups/group-200.json', 200, description: 'The training group.')]
+    #[ResponseFromFile('.scribe/responses/errors/unauthorized-401.json', 401, description: 'Missing or invalid token.')]
+    #[ResponseFromFile('.scribe/responses/errors/forbidden-403.json', 403, description: 'The user lacks `training_groups.view`.')]
+    #[ResponseFromFile('.scribe/responses/errors/not-found-404.json', 404, description: 'Unknown or other club\'s group.')]
     public function show(Request $request, int $group): TrainingGroupResource
     {
         $model = TrainingGroup::query()->with(['sport', 'coach', 'schedules'])->findOrFail($group);
@@ -56,6 +87,15 @@ class TrainingGroupController
         return new TrainingGroupResource($model);
     }
 
+    #[Endpoint(
+        'Update a training group',
+        'Replace the group name, coach, active flag and full weekly schedule. The sport never changes (`sport_id` is prohibited). An id from another club is `404`. Permission: `training_groups.manage`.'
+    )]
+    #[ResponseFromFile('.scribe/responses/training-groups/group-200.json', 200, description: 'The updated training group.')]
+    #[ResponseFromFile('.scribe/responses/errors/unauthorized-401.json', 401, description: 'Missing or invalid token.')]
+    #[ResponseFromFile('.scribe/responses/errors/forbidden-403.json', 403, description: 'The user lacks `training_groups.manage`.')]
+    #[ResponseFromFile('.scribe/responses/errors/not-found-404.json', 404, description: 'Unknown or other club\'s group.')]
+    #[ResponseFromFile('.scribe/responses/errors/validation-422.json', 422, description: 'Example request-validation error; business-rule failures also return `422`.')]
     public function update(UpdateTrainingGroupRequest $request, int $group, UpdateTrainingGroupAction $action): TrainingGroupResource
     {
         $model = TrainingGroup::query()->with('schedules')->findOrFail($group);

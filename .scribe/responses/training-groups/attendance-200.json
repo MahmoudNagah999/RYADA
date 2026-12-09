@@ -1,0 +1,16 @@
+{
+    "data": [
+        {
+            "player_id": 15,
+            "name": "Sample Player",
+            "status": null,
+            "recorded_at": null
+        },
+        {
+            "player_id": 18,
+            "name": "Another Sample Player",
+            "status": "present",
+            "recorded_at": "2026-02-10T14:00:00+00:00"
+        }
+    ]
+}

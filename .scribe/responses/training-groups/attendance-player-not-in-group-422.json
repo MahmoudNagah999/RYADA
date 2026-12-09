@@ -1,0 +1,4 @@
+{
+    "code": "attendance.player_not_in_group",
+    "message": "Every player must be a member of this training group."
+}

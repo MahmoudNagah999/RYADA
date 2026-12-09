@@ -41,6 +41,42 @@ class RecordAttendanceRequest extends FormRequest
     }
 
     /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'date' => [
+                'description' => 'Sheet date as `Y-m-d`. A future date is rejected (`422 attendance.date_in_future`).',
+                'example' => '2026-02-10',
+            ],
+            'records' => [
+                'description' => '1 to 200 records, each player once. The write is all or nothing; every player must be a member of the group (`422 attendance.player_not_in_group`).',
+                'example' => [
+                    [
+                        'player_id' => 15,
+                        'status' => 'present',
+                    ],
+                    [
+                        'player_id' => 18,
+                        'status' => 'absent',
+                    ],
+                ],
+            ],
+            'records.*.player_id' => [
+                'description' => 'Id of a current member of this group.',
+                'example' => 15,
+            ],
+            'records.*.status' => [
+                'description' => '`present`, `absent` or `excused`.',
+                'example' => 'present',
+            ],
+        ];
+    }
+
+    /**
      * @return list<AttendanceRecordData>
      */
     public function attendanceRecords(): array
