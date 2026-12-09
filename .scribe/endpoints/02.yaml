@@ -1,0 +1,530 @@
+name: Staff
+description: 'Manage the club users and invitations. Only the Owner can invite, change roles and remove staff (`staff.manage`); Staff can list staff and invitations (`staff.view`); Coach and Referee have no staff access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/staff
+    metadata:
+      custom: []
+      groupName: Staff
+      groupDescription: 'Manage the club users and invitations. Only the Owner can invite, change roles and remove staff (`staff.manage`); Staff can list staff and invitations (`staff.view`); Coach and Referee have no staff access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List staff'
+      description: 'Paginated list of the club users. Default sort is name ascending; `per_page` defaults to 25 and is capped at 100. Permission: `staff.view` (Owner and Staff); Coach and Referee get `403`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      role:
+        custom: []
+        name: role
+        description: 'Only users with this role: `owner`, `coach`, `staff` or `referee`.'
+        required: false
+        example: coach
+        type: string
+        enumValues:
+          - owner
+          - coach
+          - staff
+          - referee
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      search:
+        custom: []
+        name: search
+        description: 'Partial match on the name or the email. Must not be greater than 255 characters.'
+        required: false
+        example: mona
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: 'Sort column: `name`, `email` or `created_at`. Default `name`.'
+        required: false
+        example: name
+        type: string
+        enumValues:
+          - name
+          - email
+          - created_at
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      direction:
+        custom: []
+        name: direction
+        description: 'Sort direction: `asc` or `desc`. Default `asc`.'
+        required: false
+        example: asc
+        type: string
+        enumValues:
+          - asc
+          - desc
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Page size (default 25, max 100). Must be at least 1. Must not be greater than 100.'
+        required: false
+        example: 25
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'Page number. Must be at least 1.'
+        required: false
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      role: coach
+      search: mona
+      sort: name
+      direction: asc
+      per_page: 25
+      page: 1
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": [\r\n        {\r\n            \"id\": 4,\r\n            \"name\": \"Mona Adel\",\r\n            \"email\": \"mona.adel@example.com\",\r\n            \"role\": \"coach\",\r\n            \"created_at\": \"2026-02-10T08:15:00+00:00\"\r\n        },\r\n        {\r\n            \"id\": 8,\r\n            \"name\": \"Omar Samir\",\r\n            \"email\": \"omar.samir@example.com\",\r\n            \"role\": \"staff\",\r\n            \"created_at\": \"2026-03-01T11:40:00+00:00\"\r\n        }\r\n    ],\r\n    \"links\": {\r\n        \"first\": \"http://localhost:8080/api/v1/staff?page=1\",\r\n        \"last\": \"http://localhost:8080/api/v1/staff?page=1\",\r\n        \"prev\": null,\r\n        \"next\": null\r\n    },\r\n    \"meta\": {\r\n        \"current_page\": 1,\r\n        \"from\": 1,\r\n        \"last_page\": 1,\r\n        \"links\": [\r\n            {\r\n                \"url\": null,\r\n                \"label\": \"&laquo; Previous\",\r\n                \"active\": false\r\n            },\r\n            {\r\n                \"url\": \"http://localhost:8080/api/v1/staff?page=1\",\r\n                \"label\": \"1\",\r\n                \"active\": true\r\n            },\r\n            {\r\n                \"url\": null,\r\n                \"label\": \"Next &raquo;\",\r\n                \"active\": false\r\n            }\r\n        ],\r\n        \"path\": \"http://localhost:8080/api/v1/staff\",\r\n        \"per_page\": 25,\r\n        \"to\": 2,\r\n        \"total\": 2\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'A page of club users.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `staff.view`.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PATCH
+    uri: 'api/v1/staff/{user}/role'
+    metadata:
+      custom: []
+      groupName: Staff
+      groupDescription: 'Manage the club users and invitations. Only the Owner can invite, change roles and remove staff (`staff.manage`); Staff can list staff and invitations (`staff.view`); Coach and Referee have no staff access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Change a staff role'
+      description: "Change a staff member's role to `coach`, `staff` or `referee`. The Owner role cannot be assigned (`staff.owner_role_not_assignable`) or changed (`staff.cannot_change_owner_role`). Promoting a user to Coach checks the coach plan limit (`403 plan.coaches_limit_reached`). An unknown or other club's user is `404`. Permission: `staff.manage` (Owner only)."
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      user:
+        custom: []
+        name: user
+        description: ''
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      user: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      role:
+        custom: []
+        name: role
+        description: 'New role: `coach`, `staff` or `referee`. The Owner role cannot be assigned or changed here.'
+        required: true
+        example: coach
+        type: string
+        enumValues:
+          - owner
+          - coach
+          - staff
+          - referee
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      role: coach
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": {\r\n        \"id\": 4,\r\n        \"name\": \"Mona Adel\",\r\n        \"email\": \"mona.adel@example.com\",\r\n        \"role\": \"staff\",\r\n        \"created_at\": \"2026-02-10T08:15:00+00:00\"\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The user with the new role.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `staff.manage` (or the coach plan limit was reached).'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: "Unknown or other club's user."
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"staff.cannot_change_owner_role\",\r\n    \"message\": \"An Owner role cannot be changed.\"\r\n}\r\n"
+        headers: []
+        description: 'The Owner role cannot be assigned or changed, or `role` failed validation.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/staff/{user}'
+    metadata:
+      custom: []
+      groupName: Staff
+      groupDescription: 'Manage the club users and invitations. Only the Owner can invite, change roles and remove staff (`staff.manage`); Staff can list staff and invitations (`staff.view`); Coach and Referee have no staff access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Remove a staff member'
+      description: "Permanently remove a user from the club: deletes the tokens, notifications, roles and the user row. You cannot remove yourself (`staff.cannot_remove_self`) or an Owner (`staff.cannot_remove_owner`), and the club must keep at least one Owner (`staff.last_owner_required`). Unknown or other club's user is `404`. Permission: `staff.manage` (Owner only)."
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      user:
+        custom: []
+        name: user
+        description: ''
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      user: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 204
+        content: null
+        headers: []
+        description: 'No content. The user was removed.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `staff.manage`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: "Unknown or other club's user."
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"staff.cannot_remove_self\",\r\n    \"message\": \"You cannot remove your own account.\"\r\n}\r\n"
+        headers: []
+        description: 'Removing yourself, the Owner or the last Owner is not allowed.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/staff/invitations
+    metadata:
+      custom: []
+      groupName: Staff
+      groupDescription: 'Manage the club users and invitations. Only the Owner can invite, change roles and remove staff (`staff.manage`); Staff can list staff and invitations (`staff.view`); Coach and Referee have no staff access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List pending invitations'
+      description: 'Paginated list (25 per page) of invitations that are not accepted, not revoked and not expired, newest first. Permission: `staff.view` (Owner and Staff).'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": [\r\n        {\r\n            \"id\": 12,\r\n            \"email\": \"mona.adel@example.com\",\r\n            \"role\": \"coach\",\r\n            \"invited_by\": 1,\r\n            \"expires_at\": \"2026-03-08T09:00:00+00:00\",\r\n            \"accepted_at\": null,\r\n            \"revoked_at\": null,\r\n            \"created_at\": \"2026-03-01T09:00:00+00:00\"\r\n        }\r\n    ],\r\n    \"links\": {\r\n        \"first\": \"http://localhost:8080/api/v1/staff/invitations?page=1\",\r\n        \"last\": \"http://localhost:8080/api/v1/staff/invitations?page=1\",\r\n        \"prev\": null,\r\n        \"next\": null\r\n    },\r\n    \"meta\": {\r\n        \"current_page\": 1,\r\n        \"from\": 1,\r\n        \"last_page\": 1,\r\n        \"links\": [\r\n            {\r\n                \"url\": null,\r\n                \"label\": \"&laquo; Previous\",\r\n                \"active\": false\r\n            },\r\n            {\r\n                \"url\": \"http://localhost:8080/api/v1/staff/invitations?page=1\",\r\n                \"label\": \"1\",\r\n                \"active\": true\r\n            },\r\n            {\r\n                \"url\": null,\r\n                \"label\": \"Next &raquo;\",\r\n                \"active\": false\r\n            }\r\n        ],\r\n        \"path\": \"http://localhost:8080/api/v1/staff/invitations\",\r\n        \"per_page\": 25,\r\n        \"to\": 1,\r\n        \"total\": 1\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'A page of pending invitations.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `staff.view`.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/staff/invitations
+    metadata:
+      custom: []
+      groupName: Staff
+      groupDescription: 'Manage the club users and invitations. Only the Owner can invite, change roles and remove staff (`staff.manage`); Staff can list staff and invitations (`staff.view`); Coach and Referee have no staff access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Invite a staff member'
+      description: 'Invite a `coach`, `staff` or `referee` by email. The plain token is sent only in the invitation link and stored as a SHA-256 hash; the email uses the recipient locale. A registered email returns `422 staff.email_taken`; the Owner role cannot be invited (`422 staff.owner_role_not_assignable`); a live pending invitation for the same email returns `409 staff.invitation_pending`, and a new invitation replaces an expired one. Permission: `staff.manage` (Owner only).'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      email:
+        custom: []
+        name: email
+        description: 'Email of the invitee. It must not be registered yet, and the same email cannot already have a live pending invitation. Must be a valid email address. Must not be greater than 255 characters.'
+        required: true
+        example: mona.adel@example.com
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      role:
+        custom: []
+        name: role
+        description: 'Role assigned on acceptance: `coach`, `staff` or `referee`. The Owner role cannot be invited.'
+        required: true
+        example: coach
+        type: string
+        enumValues:
+          - owner
+          - coach
+          - staff
+          - referee
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      email: mona.adel@example.com
+      role: coach
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: "{\r\n    \"data\": {\r\n        \"id\": 12,\r\n        \"email\": \"mona.adel@example.com\",\r\n        \"role\": \"coach\",\r\n        \"invited_by\": 1,\r\n        \"expires_at\": \"2026-03-08T09:00:00+00:00\",\r\n        \"accepted_at\": null,\r\n        \"revoked_at\": null,\r\n        \"created_at\": \"2026-03-01T09:00:00+00:00\"\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The pending invitation.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `staff.manage`.'
+      -
+        custom: []
+        status: 409
+        content: "{\r\n    \"code\": \"staff.invitation_pending\",\r\n    \"message\": \"A pending invitation already exists for this email address.\"\r\n}\r\n"
+        headers: []
+        description: 'A live pending invitation already exists for this email.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"staff.email_taken\",\r\n    \"message\": \"This email address is already registered.\"\r\n}\r\n"
+        headers: []
+        description: 'The email is already registered, the Owner role was requested, or validation failed.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/staff/invitations/{invitation}'
+    metadata:
+      custom: []
+      groupName: Staff
+      groupDescription: 'Manage the club users and invitations. Only the Owner can invite, change roles and remove staff (`staff.manage`); Staff can list staff and invitations (`staff.view`); Coach and Referee have no staff access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Revoke an invitation'
+      description: "Revoke a pending invitation. Revoking an already revoked invitation is a no-op (`204`); an accepted invitation or another club's invitation is `404`. Permission: `staff.manage` (Owner only)."
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      invitation:
+        custom: []
+        name: invitation
+        description: 'The invitation.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      invitation: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 204
+        content: null
+        headers: []
+        description: 'No content. The invitation is revoked.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `staff.manage`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: "Unknown, accepted or other club's invitation."
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

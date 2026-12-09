@@ -1,0 +1,46 @@
+name: API docs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scribe:
+    name: Scribe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - uses: ramsey/composer-install@v4
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      # Don't diff committed output: generated examples can depend on today's date.
+      - name: Generate API documentation
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: array
+        run: |
+          output=$(php artisan scribe:generate 2>&1) || {
+            printf '%s\n' "$output"
+            exit 1
+          }
+          printf '%s\n' "$output"
+          if printf '%s\n' "$output" | grep -q 'WARN'; then
+            echo 'Scribe generation reported a warning.' >&2
+            exit 1
+          fi

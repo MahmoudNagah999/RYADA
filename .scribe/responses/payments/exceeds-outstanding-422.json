@@ -1,0 +1,4 @@
+{
+  "code": "payment.exceeds_outstanding",
+  "message": "The amount exceeds the outstanding balance of 30000 cents."
+}

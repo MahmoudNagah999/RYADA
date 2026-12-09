@@ -1,0 +1,4 @@
+{
+  "code": "payment.already_voided",
+  "message": "This payment is already voided."
+}

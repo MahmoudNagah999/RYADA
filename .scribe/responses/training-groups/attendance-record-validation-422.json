@@ -1,0 +1,9 @@
+{
+    "code": "validation.failed",
+    "message": "The given data was invalid.",
+    "errors": {
+        "records.0.status": [
+            "The selected records.0.status is invalid."
+        ]
+    }
+}

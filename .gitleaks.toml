@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Scribe stores content hashes of its source files here; they are not secrets"
+paths = ['''^\.scribe/\.filehashes$''']

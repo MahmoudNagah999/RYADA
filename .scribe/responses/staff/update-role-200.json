@@ -1,0 +1,9 @@
+{
+    "data": {
+        "id": 4,
+        "name": "Mona Adel",
+        "email": "mona.adel@example.com",
+        "role": "staff",
+        "created_at": "2026-02-10T08:15:00+00:00"
+    }
+}

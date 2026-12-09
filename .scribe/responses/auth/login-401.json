@@ -1,0 +1,4 @@
+{
+    "code": "auth.invalid_credentials",
+    "message": "The provided credentials are incorrect."
+}

@@ -1,0 +1,9 @@
+{
+    "code": "validation.failed",
+    "message": "The given data was invalid.",
+    "errors": {
+        "sport_id": [
+            "The sport id field must be an integer."
+        ]
+    }
+}

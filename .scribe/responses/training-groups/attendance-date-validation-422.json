@@ -1,0 +1,9 @@
+{
+    "code": "validation.failed",
+    "message": "The given data was invalid.",
+    "errors": {
+        "date": [
+            "The date field must match the format Y-m-d."
+        ]
+    }
+}

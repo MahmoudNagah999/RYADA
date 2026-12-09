@@ -1,0 +1,10 @@
+{
+  "data": {
+    "total_cents": 50000,
+    "paid_cents": 20000,
+    "refunded_cents": 0,
+    "net_paid_cents": 20000,
+    "outstanding_cents": 30000,
+    "status": "partial"
+  }
+}

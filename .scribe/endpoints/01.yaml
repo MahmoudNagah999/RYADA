@@ -1,0 +1,501 @@
+name: Club
+description: 'Read and update the club profile, manage its logo and the sports it offers. The club comes from the token. Reading needs `club.view` (all roles); writing needs `club.update` (Owner only). A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/club
+    metadata:
+      custom: []
+      groupName: Club
+      groupDescription: 'Read and update the club profile, manage its logo and the sports it offers. The club comes from the token. Reading needs `club.view` (all roles); writing needs `club.update` (Owner only). A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Get club profile'
+      description: 'Return the club of the authenticated user. Permission: `club.view` (Owner, Staff, Coach and Referee).'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": {\r\n        \"id\": 1,\r\n        \"name\": \"Nile Sports Club\",\r\n        \"slug\": \"nile-sports-club\",\r\n        \"logo_url\": null,\r\n        \"contact_email\": \"info@example.com\",\r\n        \"contact_phone\": \"+201000000000\",\r\n        \"city\": \"Cairo\",\r\n        \"address\": \"12 Nile Street, Maadi\"\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The club of the authenticated user.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: api/v1/club
+    metadata:
+      custom: []
+      groupName: Club
+      groupDescription: 'Read and update the club profile, manage its logo and the sports it offers. The club comes from the token. Reading needs `club.view` (all roles); writing needs `club.update` (Owner only). A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Update club profile'
+      description: 'Replace the club profile. Optional fields sent as `null` are cleared. `slug`, `status` and `logo_path` cannot be changed here (the slug is stable; the logo has its own endpoints). Permission: `club.update` (Owner only).'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: 'Club display name. It replaces the current name; the slug never changes. Must not be greater than 255 characters.'
+        required: true
+        example: 'Nile Sports Club'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      contact_email:
+        custom: []
+        name: contact_email
+        description: 'Contact email. Send `null` to clear it. Must be a valid email address. Must not be greater than 255 characters.'
+        required: false
+        example: info@example.com
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      contact_phone:
+        custom: []
+        name: contact_phone
+        description: 'Contact phone, 8 to 15 digits with an optional leading `+`. Send `null` to clear it. Must match the regex /^\+?[0-9]{8,15}$/.'
+        required: false
+        example: '+201000000000'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      city:
+        custom: []
+        name: city
+        description: 'City. Send `null` to clear it. Must not be greater than 100 characters.'
+        required: false
+        example: Cairo
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      address:
+        custom: []
+        name: address
+        description: 'Street address. Send `null` to clear it. Must not be greater than 255 characters.'
+        required: false
+        example: '12 Nile Street, Maadi'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      name: 'Nile Sports Club'
+      contact_email: info@example.com
+      contact_phone: '+201000000000'
+      city: Cairo
+      address: '12 Nile Street, Maadi'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": {\r\n        \"id\": 1,\r\n        \"name\": \"Nile Sports Club\",\r\n        \"slug\": \"nile-sports-club\",\r\n        \"logo_url\": \"http://localhost:8080/storage/clubs/1/logo/example-logo.png\",\r\n        \"contact_email\": \"info@example.com\",\r\n        \"contact_phone\": \"+201000000000\",\r\n        \"city\": \"Cairo\",\r\n        \"address\": \"12 Nile Street, Maadi\"\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The updated club.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `club.update` (only the Owner has it).'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"validation.failed\",\r\n    \"message\": \"The given data was invalid.\",\r\n    \"errors\": {\r\n        \"name\": [\r\n            \"The name field is required.\"\r\n        ]\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'Validation failed.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/club/logo
+    metadata:
+      custom: []
+      groupName: Club
+      groupDescription: 'Read and update the club profile, manage its logo and the sports it offers. The club comes from the token. Reading needs `club.view` (all roles); writing needs `club.update` (Owner only). A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Upload club logo'
+      description: 'Upload a new logo as a multipart file named `logo`. The file is stored first and the database is updated in a transaction; the old file is deleted after the commit. Allowed types: jpg, jpeg, png, webp; max 2 MB; SVG is rejected. Permission: `club.update` (Owner only).'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: multipart/form-data
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      logo:
+        custom: []
+        name: logo
+        description: 'Logo image as a multipart file named `logo`: jpg, jpeg, png or webp, max 2 MB. SVG is not accepted. Must be an image. Must not be greater than 2048 kilobytes.'
+        required: true
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters: []
+    fileParameters:
+      logo: null
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": {\r\n        \"id\": 1,\r\n        \"name\": \"Nile Sports Club\",\r\n        \"slug\": \"nile-sports-club\",\r\n        \"logo_url\": \"http://localhost:8080/storage/clubs/1/logo/example-logo.png\",\r\n        \"contact_email\": \"info@example.com\",\r\n        \"contact_phone\": \"+201000000000\",\r\n        \"city\": \"Cairo\",\r\n        \"address\": \"12 Nile Street, Maadi\"\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The club with its new `logo_url`.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `club.update` (only the Owner has it).'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"validation.failed\",\r\n    \"message\": \"The given data was invalid.\",\r\n    \"errors\": {\r\n        \"name\": [\r\n            \"The name field is required.\"\r\n        ]\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'Validation failed (wrong type, too large or missing file).'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: api/v1/club/logo
+    metadata:
+      custom: []
+      groupName: Club
+      groupDescription: 'Read and update the club profile, manage its logo and the sports it offers. The club comes from the token. Reading needs `club.view` (all roles); writing needs `club.update` (Owner only). A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Remove club logo'
+      description: 'Remove the current logo and return the club with `logo_url` set to `null`. It is a no-op when there is no logo. Permission: `club.update` (Owner only).'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": {\r\n        \"id\": 1,\r\n        \"name\": \"Nile Sports Club\",\r\n        \"slug\": \"nile-sports-club\",\r\n        \"logo_url\": null,\r\n        \"contact_email\": \"info@example.com\",\r\n        \"contact_phone\": \"+201000000000\",\r\n        \"city\": \"Cairo\",\r\n        \"address\": \"12 Nile Street, Maadi\"\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The club without a logo.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `club.update` (only the Owner has it).'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/club/sports
+    metadata:
+      custom: []
+      groupName: Club
+      groupDescription: 'Read and update the club profile, manage its logo and the sports it offers. The club comes from the token. Reading needs `club.view` (all roles); writing needs `club.update` (Owner only). A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List club sports'
+      description: 'Return the sports the club offers, sorted by slug. The list is cached per club for one hour; names and active flags come from the global catalog. Permission: `club.view`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": [\r\n        {\r\n            \"sport_id\": 3,\r\n            \"slug\": \"karate\",\r\n            \"name\": \"Karate\",\r\n            \"is_active\": true,\r\n            \"added_at\": \"2026-01-15T10:00:00+00:00\"\r\n        },\r\n        {\r\n            \"sport_id\": 7,\r\n            \"slug\": \"swimming\",\r\n            \"name\": \"Swimming\",\r\n            \"is_active\": true,\r\n            \"added_at\": \"2026-02-01T09:30:00+00:00\"\r\n        }\r\n    ]\r\n}\r\n"
+        headers: []
+        description: 'The sports the club offers.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/club/sports
+    metadata:
+      custom: []
+      groupName: Club
+      groupDescription: 'Read and update the club profile, manage its logo and the sports it offers. The club comes from the token. Reading needs `club.view` (all roles); writing needs `club.update` (Owner only). A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Attach a sport to the club'
+      description: 'Add a sport from the global catalog to the club. Idempotent: an already attached sport returns `200` with the existing row, a new one returns `201`. An inactive sport is rejected with `422 sport.inactive`. Permission: `club.update` (Owner only).'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      sport_id:
+        custom: []
+        name: sport_id
+        description: 'Id of a sport from `GET /sports`. Attaching an already attached sport returns `200` with the existing row instead of creating a duplicate. Must match an existing stored value.'
+        required: true
+        example: 3
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      sport_id: 3
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": {\r\n        \"sport_id\": 3,\r\n        \"slug\": \"karate\",\r\n        \"name\": \"Karate\",\r\n        \"is_active\": true,\r\n        \"added_at\": \"2026-01-15T10:00:00+00:00\"\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The sport was already attached; the existing row is returned.'
+      -
+        custom: []
+        status: 201
+        content: "{\r\n    \"data\": {\r\n        \"sport_id\": 3,\r\n        \"slug\": \"karate\",\r\n        \"name\": \"Karate\",\r\n        \"is_active\": true,\r\n        \"added_at\": \"2026-01-15T10:00:00+00:00\"\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The sport was newly attached.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `club.update` (only the Owner has it).'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"sport.inactive\",\r\n    \"message\": \"This sport is not available.\"\r\n}\r\n"
+        headers: []
+        description: 'The sport is not available, or `sport_id` failed validation.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/club/sports/{sport}'
+    metadata:
+      custom: []
+      groupName: Club
+      groupDescription: 'Read and update the club profile, manage its logo and the sports it offers. The club comes from the token. Reading needs `club.view` (all roles); writing needs `club.update` (Owner only). A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Detach a sport from the club'
+      description: "Remove a sport from the club. Fails with `422` while players are still enrolled (`player.sport_has_enrollments`), an active membership plan exists (`membership_plan.sport_has_active_plans`) or an active training group exists (`training_group.sport_has_groups`). An unknown or other club's sport is `404`. Permission: `club.update` (Owner only)."
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      sport:
+        custom: []
+        name: sport
+        description: 'The sport.'
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      sport: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 204
+        content: null
+        headers: []
+        description: 'No content. The sport was detached.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `club.update` (only the Owner has it).'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: 'The club does not offer this sport.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"player.sport_has_enrollments\",\r\n    \"message\": \"This sport still has enrolled players. Unenroll them first.\"\r\n}\r\n"
+        headers: []
+        description: 'The sport still has enrollments, active membership plans or active training groups.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

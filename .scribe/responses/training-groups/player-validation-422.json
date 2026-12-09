@@ -1,0 +1,9 @@
+{
+    "code": "validation.failed",
+    "message": "The given data was invalid.",
+    "errors": {
+        "player_id": [
+            "The selected player id is invalid."
+        ]
+    }
+}

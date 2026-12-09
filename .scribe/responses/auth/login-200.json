@@ -1,0 +1,22 @@
+{
+    "data": {
+        "id": 1,
+        "name": "Ahmed Hassan",
+        "email": "owner@example.com",
+        "locale": "en",
+        "club": {
+            "id": 1,
+            "name": "Nile Sports Club",
+            "slug": "nile-sports-club",
+            "logo_url": null,
+            "contact_email": "info@example.com",
+            "contact_phone": "+201000000000",
+            "city": "Cairo",
+            "address": "12 Nile Street, Maadi"
+        }
+    },
+    "meta": {
+        "token": "1|example-token-for-documentation-only",
+        "abilities": ["read", "write"]
+    }
+}

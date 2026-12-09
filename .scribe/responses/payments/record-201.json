@@ -1,0 +1,18 @@
+{
+  "data": {
+    "id": 19,
+    "receipt_number": 8,
+    "receipt_code": "RCP-000008",
+    "player_subscription_id": 42,
+    "amount_cents": 25000,
+    "method": "cash",
+    "paid_on": "2026-12-08",
+    "reference": "REF-EXAMPLE-001",
+    "note": "Monthly dues",
+    "voided": false,
+    "voided_at": null,
+    "void_reason": null,
+    "refunded_cents": 0,
+    "created_at": "2026-12-08T10:00:00+00:00"
+  }
+}

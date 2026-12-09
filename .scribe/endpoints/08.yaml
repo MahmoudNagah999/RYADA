@@ -1,0 +1,1018 @@
+name: Training
+description: 'Training groups, their members and attendance. Reading groups needs `training_groups.view` (Owner, Staff, Coach); managing needs `training_groups.manage` (Owner, Staff); attendance needs `attendance.view` / `attendance.record` and, for a Coach, only the groups they coach. Referee has no access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/training-groups
+    metadata:
+      custom: []
+      groupName: Training
+      groupDescription: 'Training groups, their members and attendance. Reading groups needs `training_groups.view` (Owner, Staff, Coach); managing needs `training_groups.manage` (Owner, Staff); attendance needs `attendance.view` / `attendance.record` and, for a Coach, only the groups they coach. Referee has no access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List training groups'
+      description: 'Return the club groups, sorted by sport and name. No pagination. Filter with `sport_id` and `is_active`. Permission: `training_groups.view`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      sport_id:
+        custom: []
+        name: sport_id
+        description: 'Only groups of this sport.'
+        required: false
+        example: 3
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: 'Filter by active flag: `1`/`0` (also accepts `true`/`false`).'
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      sport_id: 3
+      is_active: true
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": [\r\n        {\r\n            \"id\": 31,\r\n            \"sport_id\": 3,\r\n            \"sport\": {\r\n                \"slug\": \"karate\",\r\n                \"name\": \"Karate\"\r\n            },\r\n            \"coach_id\": 4,\r\n            \"coach\": {\r\n                \"id\": 4,\r\n                \"name\": \"Sample Coach\"\r\n            },\r\n            \"name\": \"Beginners\",\r\n            \"is_active\": true,\r\n            \"schedules\": [\r\n                {\r\n                    \"id\": 21,\r\n                    \"day_of_week\": 1,\r\n                    \"start_time\": \"16:00\",\r\n                    \"end_time\": \"17:30\"\r\n                }\r\n            ],\r\n            \"created_at\": \"2026-02-01T10:00:00+00:00\"\r\n        }\r\n    ]\r\n}\r\n"
+        headers: []
+        description: 'The training groups of the club.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `training_groups.view`.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"validation.failed\",\r\n    \"message\": \"The given data was invalid.\",\r\n    \"errors\": {\r\n        \"sport_id\": [\r\n            \"The sport id field must be an integer.\"\r\n        ]\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'A query filter has an invalid value.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/training-groups
+    metadata:
+      custom: []
+      groupName: Training
+      groupDescription: 'Training groups, their members and attendance. Reading groups needs `training_groups.view` (Owner, Staff, Coach); managing needs `training_groups.manage` (Owner, Staff); attendance needs `attendance.view` / `attendance.record` and, for a Coach, only the groups they coach. Referee has no access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Create a training group'
+      description: 'Create a group for an active sport the club offers. The optional coach must be a Coach in this club. Schedules must not overlap. Rule errors include `training_group.sport_not_offered`, `sport.inactive`, `training_group.name_taken`, `training_group.coach_invalid`, `training_group.schedule_invalid` and `training_group.schedule_overlap`. Permission: `training_groups.manage`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: 'Group name, unique per sport within the club (`training_group.name_taken`). Must be at least 1 character. Must not be greater than 100 characters.'
+        required: true
+        example: 'Karate Beginners'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      coach_id:
+        custom: []
+        name: coach_id
+        description: 'Optional user id of the coach. The user must be a Coach in this club (`training_group.coach_invalid`).'
+        required: false
+        example: 4
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      schedules:
+        custom: []
+        name: schedules
+        description: 'Required weekly schedule array (0 to 21 slots). On `PUT` it replaces the whole schedule. Day 0 is Sunday and 6 is Saturday. Each slot must end after it starts and same-day slots must not overlap. Must not have more than 21 items.'
+        required: false
+        example:
+          -
+            day_of_week: 1
+            start_time: '16:00'
+            end_time: '17:30'
+        type: 'object[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      sport_id:
+        custom: []
+        name: sport_id
+        description: 'Id of a sport the club offers and that is active (`422 training_group.sport_not_offered`, `422 sport.inactive`). Must match an existing stored value.'
+        required: true
+        example: 3
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: 'Whether the group is active. Defaults to `true`.'
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'schedules[].day_of_week':
+        custom: []
+        name: 'schedules[].day_of_week'
+        description: 'Day of week: 0 is Sunday through 6 for Saturday.'
+        required: true
+        example: 1
+        type: integer
+        enumValues:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'schedules[].start_time':
+        custom: []
+        name: 'schedules[].start_time'
+        description: 'Slot start time in `H:i` format. Must be a valid date in the format <code>H:i</code>.'
+        required: true
+        example: '16:00'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'schedules[].end_time':
+        custom: []
+        name: 'schedules[].end_time'
+        description: 'Slot end time in `H:i` format; it must be after the start time. Must be a valid date in the format <code>H:i</code>.'
+        required: true
+        example: '17:30'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      name: 'Karate Beginners'
+      coach_id: 4
+      schedules:
+        -
+          day_of_week: 1
+          start_time: '16:00'
+          end_time: '17:30'
+      sport_id: 3
+      is_active: true
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: "{\r\n    \"data\": {\r\n        \"id\": 31,\r\n        \"sport_id\": 3,\r\n        \"sport\": {\r\n            \"slug\": \"karate\",\r\n            \"name\": \"Karate\"\r\n        },\r\n        \"coach_id\": 4,\r\n        \"coach\": {\r\n            \"id\": 4,\r\n            \"name\": \"Sample Coach\"\r\n        },\r\n        \"name\": \"Beginners\",\r\n        \"is_active\": true,\r\n        \"schedules\": [\r\n            {\r\n                \"id\": 21,\r\n                \"day_of_week\": 1,\r\n                \"start_time\": \"16:00\",\r\n                \"end_time\": \"17:30\"\r\n            }\r\n        ],\r\n        \"created_at\": \"2026-02-01T10:00:00+00:00\"\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The created training group.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `training_groups.manage`.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"validation.failed\",\r\n    \"message\": \"The given data was invalid.\",\r\n    \"errors\": {\r\n        \"name\": [\r\n            \"The name field is required.\"\r\n        ]\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'Example request-validation error; business-rule failures also return `422`.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/training-groups/{group}'
+    metadata:
+      custom: []
+      groupName: Training
+      groupDescription: 'Training groups, their members and attendance. Reading groups needs `training_groups.view` (Owner, Staff, Coach); managing needs `training_groups.manage` (Owner, Staff); attendance needs `attendance.view` / `attendance.record` and, for a Coach, only the groups they coach. Referee has no access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Get a training group'
+      description: 'Return one group from the current club. An id from another club is `404`. Permission: `training_groups.view`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      group:
+        custom: []
+        name: group
+        description: ''
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      group: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": {\r\n        \"id\": 31,\r\n        \"sport_id\": 3,\r\n        \"sport\": {\r\n            \"slug\": \"karate\",\r\n            \"name\": \"Karate\"\r\n        },\r\n        \"coach_id\": 4,\r\n        \"coach\": {\r\n            \"id\": 4,\r\n            \"name\": \"Sample Coach\"\r\n        },\r\n        \"name\": \"Beginners\",\r\n        \"is_active\": true,\r\n        \"schedules\": [\r\n            {\r\n                \"id\": 21,\r\n                \"day_of_week\": 1,\r\n                \"start_time\": \"16:00\",\r\n                \"end_time\": \"17:30\"\r\n            }\r\n        ],\r\n        \"created_at\": \"2026-02-01T10:00:00+00:00\"\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The training group.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `training_groups.view`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: "Unknown or other club's group."
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: 'api/v1/training-groups/{group}'
+    metadata:
+      custom: []
+      groupName: Training
+      groupDescription: 'Training groups, their members and attendance. Reading groups needs `training_groups.view` (Owner, Staff, Coach); managing needs `training_groups.manage` (Owner, Staff); attendance needs `attendance.view` / `attendance.record` and, for a Coach, only the groups they coach. Referee has no access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Update a training group'
+      description: 'Replace the group name, coach, active flag and full weekly schedule. The sport never changes (`sport_id` is prohibited). An id from another club is `404`. Permission: `training_groups.manage`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      group:
+        custom: []
+        name: group
+        description: ''
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      group: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: 'Group name, unique per sport within the club (`training_group.name_taken`). Must be at least 1 character. Must not be greater than 100 characters.'
+        required: true
+        example: 'Karate Beginners'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      coach_id:
+        custom: []
+        name: coach_id
+        description: 'Optional user id of the coach. The user must be a Coach in this club (`training_group.coach_invalid`).'
+        required: false
+        example: 4
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      schedules:
+        custom: []
+        name: schedules
+        description: 'Required weekly schedule array (0 to 21 slots). On `PUT` it replaces the whole schedule. Day 0 is Sunday and 6 is Saturday. Each slot must end after it starts and same-day slots must not overlap. Must not have more than 21 items.'
+        required: false
+        example:
+          -
+            day_of_week: 1
+            start_time: '16:00'
+            end_time: '17:30'
+        type: 'object[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      sport_id:
+        custom: []
+        name: sport_id
+        description: 'Not allowed on update; the sport of a group never changes.'
+        required: false
+        example: 3
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      is_active:
+        custom: []
+        name: is_active
+        description: 'Whether the group is active.'
+        required: true
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'schedules[].day_of_week':
+        custom: []
+        name: 'schedules[].day_of_week'
+        description: 'Day of week: 0 is Sunday through 6 for Saturday.'
+        required: true
+        example: 1
+        type: integer
+        enumValues:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'schedules[].start_time':
+        custom: []
+        name: 'schedules[].start_time'
+        description: 'Slot start time in `H:i` format. Must be a valid date in the format <code>H:i</code>.'
+        required: true
+        example: '16:00'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'schedules[].end_time':
+        custom: []
+        name: 'schedules[].end_time'
+        description: 'Slot end time in `H:i` format; it must be after the start time. Must be a valid date in the format <code>H:i</code>.'
+        required: true
+        example: '17:30'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      name: 'Karate Beginners'
+      coach_id: 4
+      schedules:
+        -
+          day_of_week: 1
+          start_time: '16:00'
+          end_time: '17:30'
+      sport_id: 3
+      is_active: true
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": {\r\n        \"id\": 31,\r\n        \"sport_id\": 3,\r\n        \"sport\": {\r\n            \"slug\": \"karate\",\r\n            \"name\": \"Karate\"\r\n        },\r\n        \"coach_id\": 4,\r\n        \"coach\": {\r\n            \"id\": 4,\r\n            \"name\": \"Sample Coach\"\r\n        },\r\n        \"name\": \"Beginners\",\r\n        \"is_active\": true,\r\n        \"schedules\": [\r\n            {\r\n                \"id\": 21,\r\n                \"day_of_week\": 1,\r\n                \"start_time\": \"16:00\",\r\n                \"end_time\": \"17:30\"\r\n            }\r\n        ],\r\n        \"created_at\": \"2026-02-01T10:00:00+00:00\"\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The updated training group.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `training_groups.manage`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: "Unknown or other club's group."
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"validation.failed\",\r\n    \"message\": \"The given data was invalid.\",\r\n    \"errors\": {\r\n        \"name\": [\r\n            \"The name field is required.\"\r\n        ]\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'Example request-validation error; business-rule failures also return `422`.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/training-groups/{group}/players'
+    metadata:
+      custom: []
+      groupName: Training
+      groupDescription: 'Training groups, their members and attendance. Reading groups needs `training_groups.view` (Owner, Staff, Coach); managing needs `training_groups.manage` (Owner, Staff); attendance needs `attendance.view` / `attendance.record` and, for a Coach, only the groups they coach. Referee has no access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List training group players'
+      description: 'Return the current members of the group sorted by player name. An id from another club is `404`. Permission: `training_groups.view`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      group:
+        custom: []
+        name: group
+        description: ''
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      group: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": [\r\n        {\r\n            \"player_id\": 15,\r\n            \"name\": \"Sample Player\",\r\n            \"added_at\": \"2026-02-01T10:05:00+00:00\"\r\n        }\r\n    ]\r\n}\r\n"
+        headers: []
+        description: 'The group members.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `training_groups.view`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: "Unknown or other club's group."
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/training-groups/{group}/players'
+    metadata:
+      custom: []
+      groupName: Training
+      groupDescription: 'Training groups, their members and attendance. Reading groups needs `training_groups.view` (Owner, Staff, Coach); managing needs `training_groups.manage` (Owner, Staff); attendance needs `attendance.view` / `attendance.record` and, for a Coach, only the groups they coach. Referee has no access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Add a player to a training group'
+      description: 'Add a club player who is enrolled in the group sport. The group must be active. Repeating an existing membership returns `200`; a new membership returns `201`. Permission: `training_groups.manage`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      group:
+        custom: []
+        name: group
+        description: ''
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      group: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      player_id:
+        custom: []
+        name: player_id
+        description: "Id of a player of this club enrolled in the group's sport (`422 training_group.player_not_enrolled`). Adding the same player again returns `200`."
+        required: true
+        example: 15
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      player_id: 15
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: "{\r\n    \"data\": {\r\n        \"player_id\": 15,\r\n        \"name\": \"Sample Player\",\r\n        \"added_at\": \"2026-02-01T10:05:00+00:00\"\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The created group membership.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `training_groups.manage`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: "Unknown or other club's group or player."
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"validation.failed\",\r\n    \"message\": \"The given data was invalid.\",\r\n    \"errors\": {\r\n        \"player_id\": [\r\n            \"The selected player id is invalid.\"\r\n        ]\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The player id is invalid for this club.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"training_group.inactive\",\r\n    \"message\": \"This training group is not active.\"\r\n}\r\n"
+        headers: []
+        description: 'The group is inactive.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"training_group.player_not_enrolled\",\r\n    \"message\": \"The player must be enrolled in the sport of this group first.\"\r\n}\r\n"
+        headers: []
+        description: 'The player is not enrolled in the group sport.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/training-groups/{group}/players/{player}'
+    metadata:
+      custom: []
+      groupName: Training
+      groupDescription: 'Training groups, their members and attendance. Reading groups needs `training_groups.view` (Owner, Staff, Coach); managing needs `training_groups.manage` (Owner, Staff); attendance needs `attendance.view` / `attendance.record` and, for a Coach, only the groups they coach. Referee has no access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Remove a player from a training group'
+      description: 'Remove the player from the group. This is allowed even when the group is inactive. An unknown group, player or membership returns `404`. Permission: `training_groups.manage`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      group:
+        custom: []
+        name: group
+        description: ''
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      player:
+        custom: []
+        name: player
+        description: 'The player.'
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      group: '564'
+      player: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 204
+        content: null
+        headers: []
+        description: 'The player was removed; the response has no body.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `training_groups.manage`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: 'Unknown group, player or membership.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/training-groups/{group}/attendance'
+    metadata:
+      custom: []
+      groupName: Training
+      groupDescription: 'Training groups, their members and attendance. Reading groups needs `training_groups.view` (Owner, Staff, Coach); managing needs `training_groups.manage` (Owner, Staff); attendance needs `attendance.view` / `attendance.record` and, for a Coach, only the groups they coach. Referee has no access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Get training attendance'
+      description: "Return the group's current members sorted by name, each with attendance for the requested date or `null`. Former members are not included. Permission: `attendance.view`; a Coach can only view groups they coach."
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      group:
+        custom: []
+        name: group
+        description: ''
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      group: '564'
+    queryParameters:
+      date:
+        custom: []
+        name: date
+        description: 'Attendance sheet date as `Y-m-d`. Must be a valid date in the format <code>Y-m-d</code>.'
+        required: true
+        example: '2026-02-10'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      date: '2026-02-10'
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": [\r\n        {\r\n            \"player_id\": 15,\r\n            \"name\": \"Sample Player\",\r\n            \"status\": null,\r\n            \"recorded_at\": null\r\n        },\r\n        {\r\n            \"player_id\": 18,\r\n            \"name\": \"Another Sample Player\",\r\n            \"status\": \"present\",\r\n            \"recorded_at\": \"2026-02-10T14:00:00+00:00\"\r\n        }\r\n    ]\r\n}\r\n"
+        headers: []
+        description: 'The attendance sheet for the date.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user cannot view attendance for this group.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: "Unknown or other club's group."
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"validation.failed\",\r\n    \"message\": \"The given data was invalid.\",\r\n    \"errors\": {\r\n        \"date\": [\r\n            \"The date field must match the format Y-m-d.\"\r\n        ]\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The date must use `Y-m-d`.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/training-groups/{group}/attendance'
+    metadata:
+      custom: []
+      groupName: Training
+      groupDescription: 'Training groups, their members and attendance. Reading groups needs `training_groups.view` (Owner, Staff, Coach); managing needs `training_groups.manage` (Owner, Staff); attendance needs `attendance.view` / `attendance.record` and, for a Coach, only the groups they coach. Referee has no access. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Record training attendance'
+      description: 'Record or update attendance for 1 to 200 current group members. The operation is all-or-nothing, duplicate player ids are rejected, and future dates are not allowed. The response is the updated attendance sheet. Permission: `attendance.record`; a Coach can only record attendance for groups they coach.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      group:
+        custom: []
+        name: group
+        description: ''
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      group: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      date:
+        custom: []
+        name: date
+        description: 'Sheet date as `Y-m-d`. A future date is rejected (`422 attendance.date_in_future`). Must be a valid date in the format <code>Y-m-d</code>.'
+        required: true
+        example: '2026-02-10'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      records:
+        custom: []
+        name: records
+        description: '1 to 200 records, each player once. The write is all or nothing; every player must be a member of the group (`422 attendance.player_not_in_group`). Must have at least 1 items. Must not have more than 200 items.'
+        required: true
+        example:
+          -
+            player_id: 15
+            status: present
+          -
+            player_id: 18
+            status: absent
+        type: 'object[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'records[].player_id':
+        custom: []
+        name: 'records[].player_id'
+        description: 'Id of a current member of this group.'
+        required: true
+        example: 15
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'records[].status':
+        custom: []
+        name: 'records[].status'
+        description: '`present`, `absent` or `excused`.'
+        required: true
+        example: present
+        type: string
+        enumValues:
+          - present
+          - absent
+          - excused
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      date: '2026-02-10'
+      records:
+        -
+          player_id: 15
+          status: present
+        -
+          player_id: 18
+          status: absent
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": [\r\n        {\r\n            \"player_id\": 15,\r\n            \"name\": \"Sample Player\",\r\n            \"status\": \"present\",\r\n            \"recorded_at\": \"2026-02-10T14:00:00+00:00\"\r\n        },\r\n        {\r\n            \"player_id\": 18,\r\n            \"name\": \"Another Sample Player\",\r\n            \"status\": \"absent\",\r\n            \"recorded_at\": \"2026-02-10T14:00:00+00:00\"\r\n        }\r\n    ]\r\n}\r\n"
+        headers: []
+        description: 'The attendance sheet after recording.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user cannot record attendance for this group.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: "Unknown or other club's group."
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"validation.failed\",\r\n    \"message\": \"The given data was invalid.\",\r\n    \"errors\": {\r\n        \"records.0.status\": [\r\n            \"The selected records.0.status is invalid.\"\r\n        ]\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'A record has an invalid status or the request body is invalid.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"attendance.date_in_future\",\r\n    \"message\": \"Attendance cannot be recorded for a future date.\"\r\n}\r\n"
+        headers: []
+        description: 'The attendance date is in the future.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"training_group.inactive\",\r\n    \"message\": \"This training group is not active.\"\r\n}\r\n"
+        headers: []
+        description: 'The group is inactive.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"attendance.player_not_in_group\",\r\n    \"message\": \"Every player must be a member of this training group.\"\r\n}\r\n"
+        headers: []
+        description: 'A player is not a current member of the group.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

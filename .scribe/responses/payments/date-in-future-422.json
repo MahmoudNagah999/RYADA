@@ -1,0 +1,4 @@
+{
+  "code": "payment.date_in_future",
+  "message": "The payment date cannot be in the future."
+}

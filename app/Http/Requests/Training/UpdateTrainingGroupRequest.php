@@ -33,4 +33,24 @@ class UpdateTrainingGroupRequest extends TrainingGroupFormRequest
             'is_active' => ['required', 'boolean'],
         ]);
     }
+
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            ...parent::bodyParameters(),
+            'sport_id' => [
+                'description' => 'Not allowed on update; the sport of a group never changes.',
+                'example' => 3,
+            ],
+            'is_active' => [
+                'description' => 'Whether the group is active.',
+                'example' => true,
+            ],
+        ];
+    }
 }

@@ -32,6 +32,29 @@ class ListNotificationsRequest extends FormRequest
         ];
     }
 
+    /**
+     * Documentation for Scribe (query string).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function queryParameters(): array
+    {
+        return [
+            'unread' => [
+                'description' => 'Set to `true` to return only unread notifications.',
+                'example' => true,
+            ],
+            'per_page' => [
+                'description' => 'Results per page (default 25, maximum 100).',
+                'example' => 25,
+            ],
+            'page' => [
+                'description' => 'Page number, starting at 1.',
+                'example' => 1,
+            ],
+        ];
+    }
+
     public function toData(): ListUserNotificationsData
     {
         return new ListUserNotificationsData(

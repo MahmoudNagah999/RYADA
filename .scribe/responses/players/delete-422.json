@@ -1,0 +1,4 @@
+{
+    "code": "player.has_subscriptions",
+    "message": "This player has subscriptions and cannot be deleted. Cancel them first."
+}

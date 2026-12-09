@@ -1,0 +1,12 @@
+{
+    "data": {
+        "id": 15,
+        "name": "Youssef Ali",
+        "national_id": "30001011234577",
+        "birth_date": "2000-01-01",
+        "age": 26,
+        "gender": "male",
+        "phone": "+201000000000",
+        "created_at": "2026-01-10T09:00:00+00:00"
+    }
+}

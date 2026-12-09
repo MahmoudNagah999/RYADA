@@ -1,0 +1,4 @@
+{
+    "code": "player_subscription.not_cancellable",
+    "message": "Only an active subscription can be cancelled."
+}

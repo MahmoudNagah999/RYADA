@@ -1,0 +1,405 @@
+name: Auth
+description: 'Register a club, authenticate, read the current user and log out.'
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/auth/login
+    metadata:
+      custom: []
+      groupName: Auth
+      groupDescription: 'Register a club, authenticate, read the current user and log out.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Log in'
+      description: 'Exchange an email and password for a Sanctum token. Optional `abilities` (`read` and/or `write`) limit what the token can do; omit them to get a full-access token (`*`). Wrong password and unknown email both return `401` with code `auth.invalid_credentials` (no user enumeration). Rate limited to 5 requests/min per email and IP, and 20 requests/min per IP.'
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      email:
+        custom: []
+        name: email
+        description: 'Email address of the account. Must be a valid email address.'
+        required: true
+        example: owner@example.com
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      password:
+        custom: []
+        name: password
+        description: 'Account password.'
+        required: true
+        example: secret-password
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      device_name:
+        custom: []
+        name: device_name
+        description: 'Label of the client device, used to name the token. Defaults to `api`. Must not be greater than 255 characters.'
+        required: false
+        example: mobile-app
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      abilities:
+        custom: []
+        name: abilities
+        description: 'One token ability: `read` or `write`.'
+        required: false
+        example:
+          - read
+        type: 'string[]'
+        enumValues:
+          - read
+          - write
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      email: owner@example.com
+      password: secret-password
+      device_name: mobile-app
+      abilities:
+        - read
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": {\r\n        \"id\": 1,\r\n        \"name\": \"Ahmed Hassan\",\r\n        \"email\": \"owner@example.com\",\r\n        \"locale\": \"en\",\r\n        \"club\": {\r\n            \"id\": 1,\r\n            \"name\": \"Nile Sports Club\",\r\n            \"slug\": \"nile-sports-club\",\r\n            \"logo_url\": null,\r\n            \"contact_email\": \"info@example.com\",\r\n            \"contact_phone\": \"+201000000000\",\r\n            \"city\": \"Cairo\",\r\n            \"address\": \"12 Nile Street, Maadi\"\r\n        }\r\n    },\r\n    \"meta\": {\r\n        \"token\": \"1|example-token-for-documentation-only\",\r\n        \"abilities\": [\"read\", \"write\"]\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'Authenticated. `data` is the user, `meta` holds the token and its abilities.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"auth.invalid_credentials\",\r\n    \"message\": \"The provided credentials are incorrect.\"\r\n}\r\n"
+        headers: []
+        description: 'Wrong email or password.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"validation.failed\",\r\n    \"message\": \"The given data was invalid.\",\r\n    \"errors\": {\r\n        \"email\": [\r\n            \"The email field is required.\"\r\n        ]\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'Validation failed.'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/auth/register-club
+    metadata:
+      custom: []
+      groupName: Auth
+      groupDescription: 'Register a club, authenticate, read the current user and log out.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Register a club'
+      description: 'Creates the club and its first user (the Owner) in one transaction, assigns the Owner role, sends a welcome notification and returns a token. The new club has no SaaS plan yet, so it is not restricted. Rate limited to 10 requests/hour per IP.'
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      club_name:
+        custom: []
+        name: club_name
+        description: 'Name of the new club. Must not be greater than 255 characters.'
+        required: true
+        example: 'Nile Sports Club'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      name:
+        custom: []
+        name: name
+        description: 'Name of the first user, who becomes the Owner. Must not be greater than 255 characters.'
+        required: true
+        example: 'Ahmed Hassan'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      email:
+        custom: []
+        name: email
+        description: 'Email of the Owner. Must be unique platform-wide. Must be a valid email address. Must not be greater than 255 characters.'
+        required: true
+        example: owner@example.com
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      password:
+        custom: []
+        name: password
+        description: 'Password of the Owner. Minimum 8 characters.'
+        required: true
+        example: secret-password
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      locale:
+        custom: []
+        name: locale
+        description: 'Preferred locale, `en` or `ar`. Defaults to the request locale.'
+        required: false
+        example: en
+        type: string
+        enumValues:
+          - en
+          - ar
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      club_name: 'Nile Sports Club'
+      name: 'Ahmed Hassan'
+      email: owner@example.com
+      password: secret-password
+      locale: en
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: "{\r\n    \"data\": {\r\n        \"id\": 1,\r\n        \"name\": \"Ahmed Hassan\",\r\n        \"email\": \"owner@example.com\",\r\n        \"locale\": \"en\",\r\n        \"club\": {\r\n            \"id\": 1,\r\n            \"name\": \"Nile Sports Club\",\r\n            \"slug\": \"nile-sports-club\",\r\n            \"logo_url\": null,\r\n            \"contact_email\": null,\r\n            \"contact_phone\": null,\r\n            \"city\": null,\r\n            \"address\": null\r\n        }\r\n    },\r\n    \"meta\": {\r\n        \"token\": \"1|example-token-for-documentation-only\",\r\n        \"abilities\": [\"*\"]\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The club and its Owner were created. `meta` holds the token and its abilities.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"validation.failed\",\r\n    \"message\": \"The given data was invalid.\",\r\n    \"errors\": {\r\n        \"email\": [\r\n            \"The email field is required.\"\r\n        ]\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'Validation failed (for example, the email is already registered).'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/auth/accept-invitation
+    metadata:
+      custom: []
+      groupName: Auth
+      groupDescription: 'Register a club, authenticate, read the current user and log out.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Accept a staff invitation'
+      description: 'Public endpoint. The `token` comes from the invitation link sent by email. Creates the user in the inviting club, assigns the invited role (Coach, Staff or Referee), checks the coach plan limit for a Coach, marks the invitation as accepted and returns a token. An expired, used or revoked token returns `422` with code `staff.invitation_invalid`; an already registered email returns `422` with code `staff.email_taken`; the coach plan limit returns `403` with code `plan.coaches_limit_reached`. Rate limited to 10 requests/hour per IP.'
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      token:
+        custom: []
+        name: token
+        description: 'Plain token from the invitation link. It is checked against its stored SHA-256 hash. Must not be greater than 256 characters.'
+        required: true
+        example: invitation-token-from-email
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      name:
+        custom: []
+        name: name
+        description: 'Full name of the invited user. Must not be greater than 255 characters.'
+        required: true
+        example: 'Mona Adel'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      password:
+        custom: []
+        name: password
+        description: 'Password of the new account. Minimum 8 characters; must be sent together with `password_confirmation`. Must be at least 8 characters.'
+        required: true
+        example: secret-password
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      password_confirmation:
+        custom: []
+        name: password_confirmation
+        description: 'Must match `password`.'
+        required: true
+        example: secret-password
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      token: invitation-token-from-email
+      name: 'Mona Adel'
+      password: secret-password
+      password_confirmation: secret-password
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: "{\r\n    \"data\": {\r\n        \"id\": 7,\r\n        \"name\": \"Mona Adel\",\r\n        \"email\": \"mona.adel@example.com\",\r\n        \"locale\": \"en\",\r\n        \"club\": {\r\n            \"id\": 1,\r\n            \"name\": \"Nile Sports Club\",\r\n            \"slug\": \"nile-sports-club\",\r\n            \"logo_url\": null,\r\n            \"contact_email\": \"info@example.com\",\r\n            \"contact_phone\": \"+201000000000\",\r\n            \"city\": \"Cairo\",\r\n            \"address\": \"12 Nile Street, Maadi\"\r\n        }\r\n    },\r\n    \"meta\": {\r\n        \"token\": \"7|example-token-for-documentation-only\",\r\n        \"abilities\": [\"*\"]\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The user joined the club. `meta` holds the token and its abilities.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n    \"code\": \"staff.invitation_invalid\",\r\n    \"message\": \"This invitation is invalid or has expired.\"\r\n}\r\n"
+        headers: []
+        description: 'The invitation is invalid or expired, or the email is already registered.'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/auth/logout
+    metadata:
+      custom: []
+      groupName: Auth
+      groupDescription: 'Register a club, authenticate, read the current user and log out.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Log out'
+      description: 'Revoke the token used for this request. Allowed for any valid token, whatever its abilities or club. Returns `204` with no content.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 204
+        content: null
+        headers: []
+        description: 'No content. The token used for this request is revoked.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/auth/me
+    metadata:
+      custom: []
+      groupName: Auth
+      groupDescription: 'Register a club, authenticate, read the current user and log out.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Current user'
+      description: 'Return the authenticated user and their club. Works even when the club is suspended or its SaaS plan has expired; a token whose user has no club gets `403` with code `tenant.no_club`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n    \"data\": {\r\n        \"id\": 1,\r\n        \"name\": \"Ahmed Hassan\",\r\n        \"email\": \"owner@example.com\",\r\n        \"locale\": \"en\",\r\n        \"club\": {\r\n            \"id\": 1,\r\n            \"name\": \"Nile Sports Club\",\r\n            \"slug\": \"nile-sports-club\",\r\n            \"logo_url\": null,\r\n            \"contact_email\": \"info@example.com\",\r\n            \"contact_phone\": \"+201000000000\",\r\n            \"city\": \"Cairo\",\r\n            \"address\": \"12 Nile Street, Maadi\"\r\n        }\r\n    }\r\n}\r\n"
+        headers: []
+        description: 'The authenticated user.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"tenant.no_club\",\r\n    \"message\": \"Your account is not linked to a club.\"\r\n}\r\n"
+        headers: []
+        description: 'The user is not linked to a club.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

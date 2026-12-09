@@ -1,0 +1,4 @@
+{
+    "code": "player_subscription.player_not_enrolled",
+    "message": "The player must be enrolled in the sport of this plan first."
+}

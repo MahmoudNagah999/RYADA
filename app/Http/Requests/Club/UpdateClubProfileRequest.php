@@ -27,4 +27,35 @@ class UpdateClubProfileRequest extends FormRequest
             'address' => ['nullable', 'string', 'max:255'],
         ];
     }
+
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'name' => [
+                'description' => 'Club display name. It replaces the current name; the slug never changes.',
+                'example' => 'Nile Sports Club',
+            ],
+            'contact_email' => [
+                'description' => 'Contact email. Send `null` to clear it.',
+                'example' => 'info@example.com',
+            ],
+            'contact_phone' => [
+                'description' => 'Contact phone, 8 to 15 digits with an optional leading `+`. Send `null` to clear it.',
+                'example' => '+201000000000',
+            ],
+            'city' => [
+                'description' => 'City. Send `null` to clear it.',
+                'example' => 'Cairo',
+            ],
+            'address' => [
+                'description' => 'Street address. Send `null` to clear it.',
+                'example' => '12 Nile Street, Maadi',
+            ],
+        ];
+    }
 }

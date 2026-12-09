@@ -1,0 +1,4 @@
+{
+    "code": "membership_plan.discount_invalid",
+    "message": "The discount is not valid for this price."
+}

@@ -33,4 +33,19 @@ class ListTrainingAttendanceRequest extends FormRequest
             'date' => ['required', 'date_format:Y-m-d'],
         ];
     }
+
+    /**
+     * Documentation for Scribe (query string, not body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function queryParameters(): array
+    {
+        return [
+            'date' => [
+                'description' => 'Attendance sheet date as `Y-m-d`.',
+                'example' => '2026-02-10',
+            ],
+        ];
+    }
 }

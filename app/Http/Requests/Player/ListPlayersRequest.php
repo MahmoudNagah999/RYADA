@@ -51,4 +51,43 @@ class ListPlayersRequest extends FormRequest
             perPage: min($this->integer('per_page', self::DEFAULT_PER_PAGE), self::MAX_PER_PAGE),
         );
     }
+
+    /**
+     * Documentation for Scribe (query string, not body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function queryParameters(): array
+    {
+        return [
+            'search' => [
+                'description' => 'Partial match on the player name.',
+                'example' => 'youssef',
+            ],
+            'gender' => [
+                'description' => 'Only players of this gender: `male` or `female`.',
+                'example' => 'male',
+            ],
+            'age_min' => [
+                'description' => 'Minimum age in years (0 to 120).',
+                'example' => 8,
+            ],
+            'age_max' => [
+                'description' => 'Maximum age in years (0 to 120); must be greater than or equal to `age_min`.',
+                'example' => 18,
+            ],
+            'sort' => [
+                'description' => 'One of `name`, `birth_date`, `created_at`. Prefix with `-` for descending. Default `name`.',
+                'example' => '-created_at',
+            ],
+            'per_page' => [
+                'description' => 'Page size (default 25, max 100).',
+                'example' => 25,
+            ],
+            'page' => [
+                'description' => 'Page number.',
+                'example' => 1,
+            ],
+        ];
+    }
 }

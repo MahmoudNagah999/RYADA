@@ -26,4 +26,19 @@ class EnrollPlayerSportRequest extends FormRequest
             'sport_id' => ['required', 'integer', 'exists:sports,id'],
         ];
     }
+
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'sport_id' => [
+                'description' => 'Id of a sport the club offers and that is active. Enrolling again in the same sport returns `200` with the existing row instead of creating a duplicate.',
+                'example' => 3,
+            ],
+        ];
+    }
 }

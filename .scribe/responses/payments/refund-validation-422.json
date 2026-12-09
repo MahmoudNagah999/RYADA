@@ -1,0 +1,15 @@
+{
+  "code": "validation.failed",
+  "message": "The given data was invalid.",
+  "errors": {
+    "amount_cents": [
+      "The amount field is required."
+    ],
+    "method": [
+      "The payment method field is required."
+    ],
+    "reason": [
+      "The reason field is required."
+    ]
+  }
+}

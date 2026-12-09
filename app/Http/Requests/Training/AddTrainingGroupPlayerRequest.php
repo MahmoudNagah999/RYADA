@@ -41,4 +41,19 @@ class AddTrainingGroupPlayerRequest extends FormRequest
             ],
         ];
     }
+
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'player_id' => [
+                'description' => 'Id of a player of this club enrolled in the group\'s sport (`422 training_group.player_not_enrolled`). Adding the same player again returns `200`.',
+                'example' => 15,
+            ],
+        ];
+    }
 }

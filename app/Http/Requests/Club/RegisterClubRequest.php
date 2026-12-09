@@ -39,4 +39,35 @@ class RegisterClubRequest extends FormRequest
             locale: $this->string('locale', app()->getLocale())->toString(),
         );
     }
+
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'club_name' => [
+                'description' => 'Name of the new club.',
+                'example' => 'Nile Sports Club',
+            ],
+            'name' => [
+                'description' => 'Name of the first user, who becomes the Owner.',
+                'example' => 'Ahmed Hassan',
+            ],
+            'email' => [
+                'description' => 'Email of the Owner. Must be unique platform-wide.',
+                'example' => 'owner@example.com',
+            ],
+            'password' => [
+                'description' => 'Password of the Owner. Minimum 8 characters.',
+                'example' => 'secret-password',
+            ],
+            'locale' => [
+                'description' => 'Preferred locale, `en` or `ar`. Defaults to the request locale.',
+                'example' => 'en',
+            ],
+        ];
+    }
 }

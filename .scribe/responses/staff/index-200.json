@@ -1,0 +1,50 @@
+{
+    "data": [
+        {
+            "id": 4,
+            "name": "Mona Adel",
+            "email": "mona.adel@example.com",
+            "role": "coach",
+            "created_at": "2026-02-10T08:15:00+00:00"
+        },
+        {
+            "id": 8,
+            "name": "Omar Samir",
+            "email": "omar.samir@example.com",
+            "role": "staff",
+            "created_at": "2026-03-01T11:40:00+00:00"
+        }
+    ],
+    "links": {
+        "first": "http://localhost:8080/api/v1/staff?page=1",
+        "last": "http://localhost:8080/api/v1/staff?page=1",
+        "prev": null,
+        "next": null
+    },
+    "meta": {
+        "current_page": 1,
+        "from": 1,
+        "last_page": 1,
+        "links": [
+            {
+                "url": null,
+                "label": "&laquo; Previous",
+                "active": false
+            },
+            {
+                "url": "http://localhost:8080/api/v1/staff?page=1",
+                "label": "1",
+                "active": true
+            },
+            {
+                "url": null,
+                "label": "Next &raquo;",
+                "active": false
+            }
+        ],
+        "path": "http://localhost:8080/api/v1/staff",
+        "per_page": 25,
+        "to": 2,
+        "total": 2
+    }
+}

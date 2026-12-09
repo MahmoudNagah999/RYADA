@@ -1,0 +1,4 @@
+{
+    "code": "attendance.date_in_future",
+    "message": "Attendance cannot be recorded for a future date."
+}

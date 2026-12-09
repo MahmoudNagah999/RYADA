@@ -41,6 +41,33 @@ class RefundPaymentRequest extends FormRequest
         ];
     }
 
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'amount_cents' => [
+                'description' => 'Refund amount as integer cents (1–100,000,000); cumulative refunds cannot exceed the payment amount.',
+                'example' => 10000,
+            ],
+            'method' => [
+                'description' => 'Refund method: `cash`, `card`, `bank_transfer`, or `mobile_wallet`.',
+                'example' => 'bank_transfer',
+            ],
+            'refunded_on' => [
+                'description' => 'Optional refund date in `Y-m-d` format. Defaults to today in the subscriptions timezone and cannot be in the future.',
+                'example' => '2026-11-20',
+            ],
+            'reason' => [
+                'description' => 'Required reason for the refund (maximum 255 characters).',
+                'example' => 'Partial refund',
+            ],
+        ];
+    }
+
     public function toData(int $paymentId, ?int $recordedBy): RefundPaymentData
     {
         return new RefundPaymentData(

@@ -1,0 +1,16 @@
+{
+    "data": [
+        {
+            "sport_id": 3,
+            "slug": "karate",
+            "name": "Karate",
+            "enrolled_at": "2026-02-01T09:30:00+00:00"
+        },
+        {
+            "sport_id": 7,
+            "slug": "swimming",
+            "name": "Swimming",
+            "enrolled_at": "2026-02-15T10:10:00+00:00"
+        }
+    ]
+}

@@ -1,0 +1,4 @@
+{
+    "code": "player_subscription.overlap",
+    "message": "The player already has a non-cancelled subscription to this plan for an overlapping period."
+}

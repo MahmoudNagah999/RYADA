@@ -28,4 +28,19 @@ class ChangeStaffRoleRequest extends FormRequest
     {
         return ChangeStaffRoleData::fromArray($this->validated());
     }
+
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'role' => [
+                'description' => 'New role: `coach`, `staff` or `referee`. The Owner role cannot be assigned or changed here.',
+                'example' => 'coach',
+            ],
+        ];
+    }
 }
