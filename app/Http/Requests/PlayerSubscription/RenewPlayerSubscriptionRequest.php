@@ -39,6 +39,32 @@ class RenewPlayerSubscriptionRequest extends FormRequest
         ];
     }
 
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'discount' => [
+                'description' => 'Optional discount applied to the new subscription using the plan current price.',
+                'example' => [
+                    'type' => 'percent',
+                    'value' => 10,
+                ],
+            ],
+            'discount.type' => [
+                'description' => 'Discount type: `percent` (value from 0 to 100) or `fixed` (value in cents, not greater than the plan price).',
+                'example' => 'percent',
+            ],
+            'discount.value' => [
+                'description' => 'Integer percent or fixed discount in cents, according to `discount.type`. Invalid values return `422 membership_plan.discount_invalid`.',
+                'example' => 10,
+            ],
+        ];
+    }
+
     public function toDiscount(): ?MembershipDiscount
     {
         if (! $this->filled('discount.type')) {

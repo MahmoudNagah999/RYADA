@@ -48,6 +48,40 @@ class StorePlayerSubscriptionRequest extends FormRequest
         ];
     }
 
+    /**
+     * Documentation for Scribe (request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'membership_plan_id' => [
+                'description' => 'Id of an active membership plan from this club. The player must be enrolled in its sport; another club\'s plan fails validation.',
+                'example' => 3,
+            ],
+            'starts_on' => [
+                'description' => 'Optional start date in `Y-m-d` format. Defaults to today in the configured subscriptions timezone.',
+                'example' => '2026-12-08',
+            ],
+            'discount' => [
+                'description' => 'Optional discount. `type` is `percent` or `fixed`; fixed `value` is in cents.',
+                'example' => [
+                    'type' => 'percent',
+                    'value' => 10,
+                ],
+            ],
+            'discount.type' => [
+                'description' => 'Discount type: `percent` (value from 0 to 100) or `fixed` (value in cents, not greater than the plan price).',
+                'example' => 'percent',
+            ],
+            'discount.value' => [
+                'description' => 'Integer percent or fixed discount in cents, according to `discount.type`. Invalid values return `422 membership_plan.discount_invalid`.',
+                'example' => 10,
+            ],
+        ];
+    }
+
     public function toDiscount(): ?MembershipDiscount
     {
         if (! $this->filled('discount.type')) {

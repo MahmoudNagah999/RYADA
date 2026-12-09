@@ -31,4 +31,14 @@ class CancelPlayerSubscriptionRequest extends FormRequest
     {
         return [];
     }
+
+    /**
+     * Documentation for Scribe (this endpoint has no request body).
+     *
+     * @return array<string, array{description: string, example?: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [];
+    }
 }

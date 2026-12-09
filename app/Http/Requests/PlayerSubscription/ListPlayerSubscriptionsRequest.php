@@ -66,7 +66,7 @@ class ListPlayerSubscriptionsRequest extends FormRequest
     {
         return [
             'player_id' => [
-                'description' => 'Only subscriptions of this player.',
+                'description' => 'Only subscriptions of this player. Applies to `GET /player-subscriptions`; the nested player endpoint uses the player id in its path.',
                 'example' => 12,
             ],
             'membership_plan_id' => [
@@ -84,6 +84,10 @@ class ListPlayerSubscriptionsRequest extends FormRequest
             'per_page' => [
                 'description' => 'Page size (default 25, max 100).',
                 'example' => 25,
+            ],
+            'page' => [
+                'description' => 'Page number, starting at 1.',
+                'example' => 1,
             ],
         ];
     }
