@@ -1,0 +1,255 @@
+name: Notifications
+description: "Manage the authenticated user's notification feed. Users can access only their own notifications; another user's notification returns `404`. Requests require an active club subscription; suspended clubs receive `403 club.suspended` and expired club plans receive `402 subscription.expired`."
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/notifications
+    metadata:
+      custom: []
+      groupName: Notifications
+      groupDescription: "Manage the authenticated user's notification feed. Users can access only their own notifications; another user's notification returns `404`. Requests require an active club subscription; suspended clubs receive `403 club.suspended` and expired club plans receive `402 subscription.expired`."
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List notifications'
+      description: "Return the authenticated user's notifications, newest first. Use `unread=true` to filter unread items; the page size defaults to 25 and is capped at 100. Notification messages follow the requested locale, so clients should branch on the stable `code`."
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      unread:
+        custom: []
+        name: unread
+        description: 'Set to `true` to return only unread notifications.'
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Results per page (default 25, maximum 100). Must be at least 1.'
+        required: false
+        example: 25
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'Page number, starting at 1. Must be at least 1.'
+        required: false
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      unread: true
+      per_page: 25
+      page: 1
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n  \"data\": [\r\n    {\r\n      \"id\": \"1b2c3d4e-5f60-4a70-8b90-123456789abc\",\r\n      \"code\": \"subscription.unpaid\",\r\n      \"message\": \"The subscription of Sample Player to Monthly Karate has an outstanding balance of 500.00 EGP.\",\r\n      \"params\": {\r\n        \"subscription_id\": 42,\r\n        \"player_id\": 15,\r\n        \"player_name\": \"Sample Player\",\r\n        \"plan_name\": \"Monthly Karate\",\r\n        \"outstanding_cents\": 50000,\r\n        \"currency\": \"EGP\"\r\n      },\r\n      \"read_at\": null,\r\n      \"created_at\": \"2026-12-08T09:00:00+00:00\"\r\n    }\r\n  ],\r\n  \"links\": {\r\n    \"first\": \"http://localhost:8080/api/v1/notifications?page=1\",\r\n    \"last\": \"http://localhost:8080/api/v1/notifications?page=1\",\r\n    \"prev\": null,\r\n    \"next\": null\r\n  },\r\n  \"meta\": {\r\n    \"current_page\": 1,\r\n    \"from\": 1,\r\n    \"last_page\": 1,\r\n    \"links\": [\r\n      {\r\n        \"url\": null,\r\n        \"label\": \"&laquo; Previous\",\r\n        \"active\": false\r\n      },\r\n      {\r\n        \"url\": \"http://localhost:8080/api/v1/notifications?page=1\",\r\n        \"label\": \"1\",\r\n        \"active\": true\r\n      },\r\n      {\r\n        \"url\": null,\r\n        \"label\": \"Next &raquo;\",\r\n        \"active\": false\r\n      }\r\n    ],\r\n    \"path\": \"http://localhost:8080/api/v1/notifications\",\r\n    \"per_page\": 25,\r\n    \"to\": 1,\r\n    \"total\": 1\r\n  }\r\n}\r\n"
+        headers: []
+        description: "The current user's notification page."
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n  \"code\": \"validation.failed\",\r\n  \"message\": \"The given data was invalid.\",\r\n  \"errors\": {\r\n    \"unread\": [\r\n      \"The unread filter field must be true or false.\"\r\n    ],\r\n    \"per_page\": [\r\n      \"The items per page field must be at least 1.\"\r\n    ],\r\n    \"page\": [\r\n      \"The page field must be at least 1.\"\r\n    ]\r\n  }\r\n}\r\n"
+        headers: []
+        description: 'A query filter is invalid.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/notifications/unread-count
+    metadata:
+      custom: []
+      groupName: Notifications
+      groupDescription: "Manage the authenticated user's notification feed. Users can access only their own notifications; another user's notification returns `404`. Requests require an active club subscription; suspended clubs receive `403 club.suspended` and expired club plans receive `402 subscription.expired`."
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Get unread notification count'
+      description: 'Return the number of unread notifications belonging to the authenticated user.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n  \"data\": {\r\n    \"unread\": 2\r\n  }\r\n}\r\n"
+        headers: []
+        description: 'The unread notification count.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/notifications/read-all
+    metadata:
+      custom: []
+      groupName: Notifications
+      groupDescription: "Manage the authenticated user's notification feed. Users can access only their own notifications; another user's notification returns `404`. Requests require an active club subscription; suspended clubs receive `403 club.suspended` and expired club plans receive `402 subscription.expired`."
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Mark all notifications as read'
+      description: 'Mark all unread notifications belonging to the authenticated user as read. The response count is zero when there are no unread notifications.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n  \"data\": {\r\n    \"marked\": 2\r\n  }\r\n}\r\n"
+        headers: []
+        description: 'The number of notifications marked as read.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/notifications/{notification}/read'
+    metadata:
+      custom: []
+      groupName: Notifications
+      groupDescription: "Manage the authenticated user's notification feed. Users can access only their own notifications; another user's notification returns `404`. Requests require an active club subscription; suspended clubs receive `403 club.suspended` and expired club plans receive `402 subscription.expired`."
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Mark a notification as read'
+      description: "Mark one of the authenticated user's notifications as read. This is idempotent; an unknown notification or one belonging to another user returns `404`."
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      notification:
+        custom: []
+        name: notification
+        description: 'The notification.'
+        required: true
+        example: BcECdBDA-CdED-bFEA-CbCE-BcCdeBfbbebc
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      notification: BcECdBDA-CdED-bFEA-CbCE-BcCdeBfbbebc
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n  \"data\": {\r\n    \"id\": \"1b2c3d4e-5f60-4a70-8b90-123456789abc\",\r\n    \"code\": \"club.welcome\",\r\n    \"message\": \"Welcome to Example Sports Club! Your club is ready to use.\",\r\n    \"params\": {\r\n      \"club_name\": \"Example Sports Club\"\r\n    },\r\n    \"read_at\": \"2026-12-08T10:00:00+00:00\",\r\n    \"created_at\": \"2026-12-08T09:00:00+00:00\"\r\n  }\r\n}\r\n"
+        headers: []
+        description: 'The notification with its read timestamp.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: "Unknown or another user's notification."
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

@@ -1,19 +1,19 @@
-name: Sports
-description: 'The global sports catalog, managed by the platform super-admin. Clubs pick from this list when they attach a sport or enroll a player.'
+name: Payments
+description: 'Manage subscription payments and refunds. Viewing requires `payments.view`; recording and voiding require `payments.manage`; refunds require `payments.refund`. Owners have all permissions; Staff cannot refund; Coaches and Referees have no access. Amounts are integer cents and dates are `Y-m-d` in the subscriptions timezone. Suspended clubs receive `403 club.suspended`; expired club plans receive `402 subscription.expired`.'
 endpoints:
   -
     custom: []
     httpMethods:
       - GET
-    uri: api/v1/sports
+    uri: api/v1/player-subscriptions/due
     metadata:
       custom: []
-      groupName: Sports
-      groupDescription: 'The global sports catalog, managed by the platform super-admin. Clubs pick from this list when they attach a sport or enroll a player.'
+      groupName: Payments
+      groupDescription: 'Manage subscription payments and refunds. Viewing requires `payments.view`; recording and voiding require `payments.manage`; refunds require `payments.refund`. Owners have all permissions; Staff cannot refund; Coaches and Referees have no access. Amounts are integer cents and dates are `Y-m-d` in the subscriptions timezone. Suspended clubs receive `403 club.suspended`; expired club plans receive `402 subscription.expired`.'
       subgroup: ''
       subgroupDescription: ''
-      title: 'List sports catalog'
-      description: 'Return the active sports in the global catalog, used to pick a `sport_id`. Names are translated with the request locale. Permission: `club.view`. A suspended club returns `403 club.suspended`; an expired SaaS plan returns `402 subscription.expired`.'
+      title: 'List subscriptions due for payment'
+      description: 'Return current club subscriptions that are expiring within the selected window, unpaid, or both (`type=all`, the default). Cancelled subscriptions are excluded. Results are ordered by end date; `expiring_within_days` defaults to 7 and `per_page` defaults to 25 (capped at 100). Requires `payments.view`.'
       authenticated: true
       deprecated: false
     headers:
@@ -23,6 +23,129 @@ endpoints:
       Accept-Language: en
     urlParameters: []
     cleanUrlParameters: []
+    queryParameters:
+      type:
+        custom: []
+        name: type
+        description: 'Which subscriptions to include: `expiring`, `unpaid`, or `all` (default).'
+        required: false
+        example: expiring
+        type: string
+        enumValues:
+          - expiring
+          - unpaid
+          - all
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      expiring_within_days:
+        custom: []
+        name: expiring_within_days
+        description: 'For expiring subscriptions, include end dates within this many days from today (0–60; default 7). Must be at least 0. Must not be greater than 60.'
+        required: false
+        example: 7
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      per_page:
+        custom: []
+        name: per_page
+        description: 'Results per page (default 25, maximum 100). Must be at least 1.'
+        required: false
+        example: 25
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'Page number, starting at 1. Must be at least 1.'
+        required: false
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      type: expiring
+      expiring_within_days: 7
+      per_page: 25
+      page: 1
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n  \"data\": [\r\n    {\r\n      \"id\": 42,\r\n      \"player\": {\r\n        \"id\": 15,\r\n        \"name\": \"Sample Player\"\r\n      },\r\n      \"membership_plan\": {\r\n        \"id\": 3,\r\n        \"name\": \"Monthly Karate\"\r\n      },\r\n      \"starts_on\": \"2026-11-14\",\r\n      \"ends_on\": \"2026-12-14\",\r\n      \"total_cents\": 50000,\r\n      \"paid_cents\": 20000,\r\n      \"refunded_cents\": 0,\r\n      \"outstanding_cents\": 30000,\r\n      \"payment_status\": \"partial\"\r\n    }\r\n  ],\r\n  \"links\": {\r\n    \"first\": \"http://localhost:8080/api/v1/player-subscriptions/due?page=1\",\r\n    \"last\": \"http://localhost:8080/api/v1/player-subscriptions/due?page=1\",\r\n    \"prev\": null,\r\n    \"next\": null\r\n  },\r\n  \"meta\": {\r\n    \"current_page\": 1,\r\n    \"from\": 1,\r\n    \"last_page\": 1,\r\n    \"links\": [\r\n      {\r\n        \"url\": null,\r\n        \"label\": \"&laquo; Previous\",\r\n        \"active\": false\r\n      },\r\n      {\r\n        \"url\": \"http://localhost:8080/api/v1/player-subscriptions/due?page=1\",\r\n        \"label\": \"1\",\r\n        \"active\": true\r\n      },\r\n      {\r\n        \"url\": null,\r\n        \"label\": \"Next &raquo;\",\r\n        \"active\": false\r\n      }\r\n    ],\r\n    \"path\": \"http://localhost:8080/api/v1/player-subscriptions/due\",\r\n    \"per_page\": 25,\r\n    \"to\": 1,\r\n    \"total\": 1\r\n  }\r\n}\r\n"
+        headers: []
+        description: 'The due subscriptions page with payment balances.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `payments.view`.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n  \"code\": \"validation.failed\",\r\n  \"message\": \"The given data was invalid.\",\r\n  \"errors\": {\r\n    \"type\": [\r\n      \"The selected type is invalid.\"\r\n    ],\r\n    \"expiring_within_days\": [\r\n      \"The expiring within days field must not be greater than 60.\"\r\n    ],\r\n    \"per_page\": [\r\n      \"The items per page field must be at least 1.\"\r\n    ]\r\n  }\r\n}\r\n"
+        headers: []
+        description: 'A query filter is invalid.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/player-subscriptions/{subscription}/payments'
+    metadata:
+      custom: []
+      groupName: Payments
+      groupDescription: 'Manage subscription payments and refunds. Viewing requires `payments.view`; recording and voiding require `payments.manage`; refunds require `payments.refund`. Owners have all permissions; Staff cannot refund; Coaches and Referees have no access. Amounts are integer cents and dates are `Y-m-d` in the subscriptions timezone. Suspended clubs receive `403 club.suspended`; expired club plans receive `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List payments for a subscription'
+      description: 'Return the current club subscription payments, newest first, including voided payments and refund details. A subscription from another club returns `404`. Requires `payments.view`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      subscription:
+        custom: []
+        name: subscription
+        description: ''
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      subscription: '564'
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -32,15 +155,581 @@ endpoints:
       -
         custom: []
         status: 200
-        content: "{\r\n    \"data\": [\r\n        {\r\n            \"id\": 1,\r\n            \"slug\": \"football\",\r\n            \"name\": \"Football\"\r\n        },\r\n        {\r\n            \"id\": 3,\r\n            \"slug\": \"karate\",\r\n            \"name\": \"Karate\"\r\n        },\r\n        {\r\n            \"id\": 7,\r\n            \"slug\": \"swimming\",\r\n            \"name\": \"Swimming\"\r\n        }\r\n    ]\r\n}\r\n"
+        content: "{\r\n  \"data\": [\r\n    {\r\n      \"id\": 18,\r\n      \"receipt_number\": 7,\r\n      \"receipt_code\": \"RCP-000007\",\r\n      \"player_subscription_id\": 42,\r\n      \"amount_cents\": 20000,\r\n      \"method\": \"bank_transfer\",\r\n      \"paid_on\": \"2026-11-20\",\r\n      \"reference\": null,\r\n      \"note\": null,\r\n      \"voided\": false,\r\n      \"voided_at\": null,\r\n      \"void_reason\": null,\r\n      \"refunded_cents\": 5000,\r\n      \"refunds\": [\r\n        {\r\n          \"id\": 5,\r\n          \"refund_number\": 1,\r\n          \"refund_code\": \"REF-000001\",\r\n          \"amount_cents\": 5000,\r\n          \"method\": \"cash\",\r\n          \"refunded_on\": \"2026-11-22\",\r\n          \"reason\": \"Partial adjustment\",\r\n          \"created_at\": \"2026-11-22T09:00:00+00:00\"\r\n        }\r\n      ],\r\n      \"created_at\": \"2026-11-20T10:00:00+00:00\"\r\n    }\r\n  ]\r\n}\r\n"
         headers: []
-        description: 'The active sports.'
+        description: 'The subscription payment records.'
       -
         custom: []
         status: 401
         content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
         headers: []
         description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `payments.view`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: 'Unknown or other club subscription.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/player-subscriptions/{subscription}/payments'
+    metadata:
+      custom: []
+      groupName: Payments
+      groupDescription: 'Manage subscription payments and refunds. Viewing requires `payments.view`; recording and voiding require `payments.manage`; refunds require `payments.refund`. Owners have all permissions; Staff cannot refund; Coaches and Referees have no access. Amounts are integer cents and dates are `Y-m-d` in the subscriptions timezone. Suspended clubs receive `403 club.suspended`; expired club plans receive `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Record a payment'
+      description: 'Record a payment in integer cents. The amount cannot exceed the subscription outstanding balance. `paid_on` defaults to today in the subscriptions timezone and cannot be in the future. Expired subscriptions may receive payments, but cancelled subscriptions may not. Requires `payments.manage`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      subscription:
+        custom: []
+        name: subscription
+        description: ''
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      subscription: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      amount_cents:
+        custom: []
+        name: amount_cents
+        description: 'Payment amount as integer cents (1–100,000,000), not greater than the outstanding balance. Must be at least 1. Must not be greater than 100000000.'
+        required: true
+        example: 25000
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      method:
+        custom: []
+        name: method
+        description: 'Payment method: `cash`, `card`, `bank_transfer`, or `mobile_wallet`.'
+        required: true
+        example: cash
+        type: string
+        enumValues:
+          - cash
+          - card
+          - bank_transfer
+          - mobile_wallet
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      paid_on:
+        custom: []
+        name: paid_on
+        description: 'Optional payment date in `Y-m-d` format. Defaults to today in the subscriptions timezone and cannot be in the future. Must be a valid date in the format <code>Y-m-d</code>.'
+        required: false
+        example: '2026-11-20'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      reference:
+        custom: []
+        name: reference
+        description: 'Optional payment reference (maximum 100 characters). Must not be greater than 100 characters.'
+        required: false
+        example: REF-EXAMPLE-001
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      note:
+        custom: []
+        name: note
+        description: 'Optional note (maximum 255 characters). Must not be greater than 255 characters.'
+        required: false
+        example: 'Monthly dues'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      amount_cents: 25000
+      method: cash
+      paid_on: '2026-11-20'
+      reference: REF-EXAMPLE-001
+      note: 'Monthly dues'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: "{\r\n  \"data\": {\r\n    \"id\": 19,\r\n    \"receipt_number\": 8,\r\n    \"receipt_code\": \"RCP-000008\",\r\n    \"player_subscription_id\": 42,\r\n    \"amount_cents\": 25000,\r\n    \"method\": \"cash\",\r\n    \"paid_on\": \"2026-12-08\",\r\n    \"reference\": \"REF-EXAMPLE-001\",\r\n    \"note\": \"Monthly dues\",\r\n    \"voided\": false,\r\n    \"voided_at\": null,\r\n    \"void_reason\": null,\r\n    \"refunded_cents\": 0,\r\n    \"created_at\": \"2026-12-08T10:00:00+00:00\"\r\n  }\r\n}\r\n"
+        headers: []
+        description: 'The recorded payment and receipt number.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `payments.manage`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: 'Unknown or other club subscription.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n  \"code\": \"validation.failed\",\r\n  \"message\": \"The given data was invalid.\",\r\n  \"errors\": {\r\n    \"amount_cents\": [\r\n      \"The amount field is required.\"\r\n    ],\r\n    \"method\": [\r\n      \"The payment method field is required.\"\r\n    ]\r\n  }\r\n}\r\n"
+        headers: []
+        description: 'A request field is invalid.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n  \"code\": \"payment.subscription_cancelled\",\r\n  \"message\": \"A cancelled subscription cannot receive payments.\"\r\n}\r\n"
+        headers: []
+        description: 'The subscription is cancelled.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n  \"code\": \"payment.exceeds_outstanding\",\r\n  \"message\": \"The amount exceeds the outstanding balance of 30000 cents.\"\r\n}\r\n"
+        headers: []
+        description: 'The amount exceeds the outstanding balance.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n  \"code\": \"payment.date_in_future\",\r\n  \"message\": \"The payment date cannot be in the future.\"\r\n}\r\n"
+        headers: []
+        description: 'The payment date is in the future.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/player-subscriptions/{subscription}/balance'
+    metadata:
+      custom: []
+      groupName: Payments
+      groupDescription: 'Manage subscription payments and refunds. Viewing requires `payments.view`; recording and voiding require `payments.manage`; refunds require `payments.refund`. Owners have all permissions; Staff cannot refund; Coaches and Referees have no access. Amounts are integer cents and dates are `Y-m-d` in the subscriptions timezone. Suspended clubs receive `403 club.suspended`; expired club plans receive `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Get a subscription balance'
+      description: 'Return the subscription total, recorded payments, refunds, net paid amount, outstanding amount, and computed payment status. A subscription from another club returns `404`. Requires `payments.view`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      subscription:
+        custom: []
+        name: subscription
+        description: ''
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      subscription: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n  \"data\": {\r\n    \"total_cents\": 50000,\r\n    \"paid_cents\": 20000,\r\n    \"refunded_cents\": 0,\r\n    \"net_paid_cents\": 20000,\r\n    \"outstanding_cents\": 30000,\r\n    \"status\": \"partial\"\r\n  }\r\n}\r\n"
+        headers: []
+        description: 'The subscription balance.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `payments.view`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: 'Unknown or other club subscription.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/payments/{payment}/receipt'
+    metadata:
+      custom: []
+      groupName: Payments
+      groupDescription: 'Manage subscription payments and refunds. Viewing requires `payments.view`; recording and voiding require `payments.manage`; refunds require `payments.refund`. Owners have all permissions; Staff cannot refund; Coaches and Referees have no access. Amounts are integer cents and dates are `Y-m-d` in the subscriptions timezone. Suspended clubs receive `403 club.suspended`; expired club plans receive `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Get a payment receipt'
+      description: 'Return the receipt, club and player details, subscription snapshot, and current balance. A payment from another club returns `404`. Requires `payments.view`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      payment:
+        custom: []
+        name: payment
+        description: 'The payment.'
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      payment: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n  \"data\": {\r\n    \"receipt_code\": \"RCP-000007\",\r\n    \"paid_on\": \"2026-12-07\",\r\n    \"amount_cents\": 50000,\r\n    \"method\": \"bank_transfer\",\r\n    \"reference\": null,\r\n    \"voided\": false,\r\n    \"club\": {\r\n      \"name\": \"Example Sports Club\",\r\n      \"contact_email\": null,\r\n      \"contact_phone\": null,\r\n      \"address\": null,\r\n      \"city\": \"Cairo\"\r\n    },\r\n    \"player\": {\r\n      \"id\": 15,\r\n      \"name\": \"Sample Player\"\r\n    },\r\n    \"subscription\": {\r\n      \"id\": 42,\r\n      \"plan\": \"Monthly Karate\",\r\n      \"starts_on\": \"2026-11-14\",\r\n      \"ends_on\": \"2026-12-14\",\r\n      \"total_cents\": 50000\r\n    },\r\n    \"balance\": {\r\n      \"total_cents\": 50000,\r\n      \"paid_cents\": 50000,\r\n      \"refunded_cents\": 0,\r\n      \"net_paid_cents\": 50000,\r\n      \"outstanding_cents\": 0,\r\n      \"status\": \"paid\"\r\n    }\r\n  }\r\n}\r\n"
+        headers: []
+        description: 'The payment receipt.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `payments.view`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: 'Unknown or other club payment.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/payments/{payment}/void'
+    metadata:
+      custom: []
+      groupName: Payments
+      groupDescription: 'Manage subscription payments and refunds. Viewing requires `payments.view`; recording and voiding require `payments.manage`; refunds require `payments.refund`. Owners have all permissions; Staff cannot refund; Coaches and Referees have no access. Amounts are integer cents and dates are `Y-m-d` in the subscriptions timezone. Suspended clubs receive `403 club.suspended`; expired club plans receive `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Void a payment'
+      description: 'Mark a payment as voided without deleting or changing its original amount. A payment can only be voided once and cannot be voided after any refund. Requires `payments.manage`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      payment:
+        custom: []
+        name: payment
+        description: 'The payment.'
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      payment: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      reason:
+        custom: []
+        name: reason
+        description: 'Required reason for voiding this payment (maximum 255 characters). Must not be greater than 255 characters.'
+        required: true
+        example: 'Duplicate entry'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      reason: 'Duplicate entry'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: "{\r\n  \"data\": {\r\n    \"id\": 18,\r\n    \"receipt_number\": 7,\r\n    \"receipt_code\": \"RCP-000007\",\r\n    \"player_subscription_id\": 42,\r\n    \"amount_cents\": 20000,\r\n    \"method\": \"bank_transfer\",\r\n    \"paid_on\": \"2026-12-07\",\r\n    \"reference\": null,\r\n    \"note\": null,\r\n    \"voided\": true,\r\n    \"voided_at\": \"2026-12-08T10:00:00+00:00\",\r\n    \"void_reason\": \"Duplicate entry\",\r\n    \"refunded_cents\": 0,\r\n    \"refunds\": [],\r\n    \"created_at\": \"2026-12-07T09:00:00+00:00\"\r\n  }\r\n}\r\n"
+        headers: []
+        description: 'The voided payment.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `payments.manage`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: 'Unknown or other club payment.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n  \"code\": \"validation.failed\",\r\n  \"message\": \"The given data was invalid.\",\r\n  \"errors\": {\r\n    \"reason\": [\r\n      \"The reason field is required.\"\r\n    ]\r\n  }\r\n}\r\n"
+        headers: []
+        description: 'A request field is invalid.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n  \"code\": \"payment.already_voided\",\r\n  \"message\": \"This payment is already voided.\"\r\n}\r\n"
+        headers: []
+        description: 'The payment is already voided.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n  \"code\": \"payment.void_has_refunds\",\r\n  \"message\": \"A payment with refunds cannot be voided.\"\r\n}\r\n"
+        headers: []
+        description: 'A payment with refunds cannot be voided.'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/payments/{payment}/refunds'
+    metadata:
+      custom: []
+      groupName: Payments
+      groupDescription: 'Manage subscription payments and refunds. Viewing requires `payments.view`; recording and voiding require `payments.manage`; refunds require `payments.refund`. Owners have all permissions; Staff cannot refund; Coaches and Referees have no access. Amounts are integer cents and dates are `Y-m-d` in the subscriptions timezone. Suspended clubs receive `403 club.suspended`; expired club plans receive `402 subscription.expired`.'
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Refund a payment'
+      description: 'Create an immutable refund in integer cents. The payment must not be voided, and the total refunded amount cannot exceed the payment amount. `refunded_on` defaults to today in the subscriptions timezone and cannot be in the future. Requires `payments.refund`.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+      Accept-Language: en
+    urlParameters:
+      payment:
+        custom: []
+        name: payment
+        description: 'The payment.'
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      payment: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      amount_cents:
+        custom: []
+        name: amount_cents
+        description: 'Refund amount as integer cents (1–100,000,000); cumulative refunds cannot exceed the payment amount. Must be at least 1. Must not be greater than 100000000.'
+        required: true
+        example: 10000
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      method:
+        custom: []
+        name: method
+        description: 'Refund method: `cash`, `card`, `bank_transfer`, or `mobile_wallet`.'
+        required: true
+        example: bank_transfer
+        type: string
+        enumValues:
+          - cash
+          - card
+          - bank_transfer
+          - mobile_wallet
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      refunded_on:
+        custom: []
+        name: refunded_on
+        description: 'Optional refund date in `Y-m-d` format. Defaults to today in the subscriptions timezone and cannot be in the future. Must be a valid date in the format <code>Y-m-d</code>.'
+        required: false
+        example: '2026-11-20'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      reason:
+        custom: []
+        name: reason
+        description: 'Required reason for the refund (maximum 255 characters). Must not be greater than 255 characters.'
+        required: true
+        example: 'Partial refund'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      amount_cents: 10000
+      method: bank_transfer
+      refunded_on: '2026-11-20'
+      reason: 'Partial refund'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: "{\r\n  \"data\": {\r\n    \"id\": 5,\r\n    \"refund_number\": 1,\r\n    \"refund_code\": \"REF-000001\",\r\n    \"amount_cents\": 10000,\r\n    \"method\": \"bank_transfer\",\r\n    \"refunded_on\": \"2026-12-08\",\r\n    \"reason\": \"Partial refund\",\r\n    \"created_at\": \"2026-12-08T10:00:00+00:00\"\r\n  }\r\n}\r\n"
+        headers: []
+        description: 'The created refund record.'
+      -
+        custom: []
+        status: 401
+        content: "{\r\n    \"code\": \"http.unauthenticated\",\r\n    \"message\": \"You are not authenticated.\"\r\n}\r\n"
+        headers: []
+        description: 'Missing or invalid token.'
+      -
+        custom: []
+        status: 403
+        content: "{\r\n    \"code\": \"http.forbidden\",\r\n    \"message\": \"You are not allowed to perform this action.\"\r\n}\r\n"
+        headers: []
+        description: 'The user lacks `payments.refund`.'
+      -
+        custom: []
+        status: 404
+        content: "{\r\n    \"code\": \"http.not_found\",\r\n    \"message\": \"The requested resource was not found.\"\r\n}\r\n"
+        headers: []
+        description: 'Unknown or other club payment.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n  \"code\": \"validation.failed\",\r\n  \"message\": \"The given data was invalid.\",\r\n  \"errors\": {\r\n    \"amount_cents\": [\r\n      \"The amount field is required.\"\r\n    ],\r\n    \"method\": [\r\n      \"The payment method field is required.\"\r\n    ],\r\n    \"reason\": [\r\n      \"The reason field is required.\"\r\n    ]\r\n  }\r\n}\r\n"
+        headers: []
+        description: 'A request field is invalid.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n  \"code\": \"payment.voided\",\r\n  \"message\": \"This payment has been voided.\"\r\n}\r\n"
+        headers: []
+        description: 'A voided payment cannot be refunded.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n  \"code\": \"payment.refund_exceeds_payment\",\r\n  \"message\": \"The refund exceeds the refundable amount of 30000 cents.\"\r\n}\r\n"
+        headers: []
+        description: 'The refund exceeds the remaining refundable amount.'
+      -
+        custom: []
+        status: 422
+        content: "{\r\n  \"code\": \"payment.date_in_future\",\r\n  \"message\": \"The payment date cannot be in the future.\"\r\n}\r\n"
+        headers: []
+        description: 'The refund date is in the future.'
     responseFields: []
     auth:
       - headers
