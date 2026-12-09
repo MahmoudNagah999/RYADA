@@ -1,0 +1,15 @@
+{
+  "code": "validation.failed",
+  "message": "The given data was invalid.",
+  "errors": {
+    "unread": [
+      "The unread filter field must be true or false."
+    ],
+    "per_page": [
+      "The items per page field must be at least 1."
+    ],
+    "page": [
+      "The page field must be at least 1."
+    ]
+  }
+}
