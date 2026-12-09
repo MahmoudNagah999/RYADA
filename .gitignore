@@ -36,3 +36,5 @@ Thumbs.db
 /resources/views/scribe
 /public/vendor/scribe
 /.scribe/endpoints.cache
+
+/public/docs

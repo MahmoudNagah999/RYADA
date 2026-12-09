@@ -36,7 +36,8 @@ class AppServiceProvider extends ServiceProvider
         // denied". The failure also skips the Postman collection and the OpenAPI spec.
         // Bind a portable Writer that deletes the target folder through the File facade.
         // Guarded because Scribe is a dev dependency and is absent in production installs.
-        if (class_exists(Writer::class)) {
+        // Only needed on Windows: Linux (Docker, CI) uses the original Writer.
+        if (PHP_OS_FAMILY === 'Windows' && class_exists(Writer::class)) {
             $this->app->bind(
                 Writer::class,
                 WindowsSafeWriter::class,
