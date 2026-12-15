@@ -59,6 +59,10 @@ against abuse on public endpoints.
 
 - Limiters are defined in `AppServiceProvider`. A test fails if an API route misses `throttle:api`.
 
+### CORS
+
+Browsers only let the web client read API responses from an allowed origin. `config/cors.php` applies to `api/*` and allows only the origins in `CORS_ALLOWED_ORIGINS` (comma separated, empty by default, so no origin is allowed until it is configured). The API uses bearer tokens, not cookies, so `supports_credentials` stays `false`. `Retry-After` and `Content-Language` are exposed so the client can read them. CORS is enforced by the browser only; it does not replace authentication.
+
 ## Consequences
 
 - A new public endpoint that can be abused (password reset, invitations, etc.) needs its
